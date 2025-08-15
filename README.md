@@ -1,1 +1,33 @@
 # taskpaper
+
+このリポジトリは、TaskPaper風の `tasks.txt` をソース・オブ・トゥルースとして、ダッシュボード（優先度別一覧＋Gantt）と1on1用アジェンダを運用するための最小構成です。
+
+## プロジェクト構成
+- `tasks.txt`: タスク一覧（P0/P1/P2/Backlog、各行に `@due(YYYY-MM-DD)` と `@kind(K)`）
+- `dashboard.md`, `agenda.md`: 生成物（.gitignore 済み）
+- `kinds.txt`: `@kind` の正規集合
+- `AGENTS.md`: コントリビュータ向けガイド
+- `agent.md`: 企画・目的・運用ルール
+- `docs/ops.md`: 週次運用と生成物仕様
+- `docs/rules.md`: タスク形式と検証ルール
+- `docs/requirement/Gantt生成スクリプト.md`: Go(Cobra) CLI の要件
+- `to do.md` / `to do.txt`: プロジェクト保守用のTODO（バリデータ/CI等）
+
+## 使い方（現状）
+1) `tasks.txt` を編集（P0は最大5件、必須タグを満たす）
+2) `docs/prompts.md` のプロンプトを使って Codex に以下を依頼
+   - ダッシュボード生成 → `dashboard.md`
+   - アジェンダ生成 → `agenda.md`
+3) 1on1後は変更点を `tasks.txt` に反映（完了は `@status(done)` 付与し P2 末尾）
+4) バリデーションは当面「バリデーションレポート」プロンプトを使用
+
+将来計画（Go 1.23 + Cobra）
+- サブコマンド `gantt`/`validate` を持つCLI（`tp`）で生成・検証を自動化
+- Taskfile/Makefile から `tp gantt` や `tp validate` をラップ
+
+## ルールと約束
+- 形式: `docs/rules.md`、`@kind` 値は `kinds.txt` に厳密一致
+- 生成物は Git 管理外（`.gitignore` 済み）
+- コミット: Conventional Commits を推奨（例: `docs: README を更新`）
+
+詳細は `AGENTS.md` と `docs/ops.md` を参照してください。
