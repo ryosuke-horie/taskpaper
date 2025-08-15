@@ -3,14 +3,8 @@
 ## 未実装タスク
 
 ### テスト関連
-- [ ] `TZ=UTC` をテスト時に固定（`t.Setenv("TZ","UTC")`）
 - [ ] `-update` フラグ対応のテストヘルパを実装（ゴールデン更新用）
-- [ ] `--help`/`completion` の最低限の出力確認
 - [ ] E2Eテスト: `testscript` で `tp gantt/validate` のファイルI/Oを検証
-
-### CLIコマンド拡張
-- [ ] `version` サブコマンドの追加（`tp version`）
-- [ ] `completion` サブコマンドの追加（`tp completion bash|zsh|fish|pwsh`）
 
 ### ドキュメント整備
 - [ ] README.mdにCLI使用例を追記
