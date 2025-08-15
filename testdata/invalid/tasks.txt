@@ -1,0 +1,7 @@
+P0:
+- 不正なkind @due(2025-08-15) @kind(invalid_kind)
+- 不正な日付形式 @due(2025/08/15) @kind(task)
+- kindなし @due(2025-08-15)
+
+P1:
+- dueなし @kind(task)

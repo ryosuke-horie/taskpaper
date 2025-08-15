@@ -1,0 +1,8 @@
+P0:
+- タスクA @due(2025-08-15) @kind(task)
+
+P1:
+- タスクB @due(2025-08-20) @kind(task)
+
+P2:
+- タスクC @due(2025-08-25) @kind(task)
