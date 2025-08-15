@@ -1,89 +1,71 @@
 version: '3'
 
 tasks:
+  # Build tasks
   build:
     desc: Build the tp CLI tool
     cmds:
       - go build -o tp ./cmd/tp
-
-  gantt:
-    desc: Generate Gantt chart from tasks.txt
-    cmds:
-      - ./tp gantt --in tasks.txt --out gantt.md --title 'Roadmap'
-
-  validate:
-    desc: Validate tasks.txt format
-    cmds:
-      - ./tp validate --in tasks.txt
-
-  sort:
-    desc: Sort tasks.txt by due date (in-place)
-    cmds:
-      - ./tp sort --in tasks.txt --out tasks.txt
-      - echo "✓ tasks.txt has been sorted by due date"
-
-  sort-preview:
-    desc: Preview sorted tasks without saving
-    cmds:
-      - ./tp sort --in tasks.txt --out -
-
-  tui:
-    desc: Start TUI mode for interactive task management
-    deps: [build]
-    cmds:
-      - ./tp tui
-
-  all:
-    desc: Validate and generate Gantt chart
-    deps: [validate, gantt]
-
-  clean:
-    desc: Clean build artifacts
-    cmds:
-      - rm -f tp
 
   test:
     desc: Run all tests
     cmds:
       - go test ./...
 
-  test:unit:
-    desc: Run unit tests only
-    cmds:
-      - go test ./internal/... ./cmd/tp/cmd
-
-  test:e2e:
-    desc: Run E2E tests with testscript
-    env:
-      TZ: UTC
-    cmds:
-      - go test -v ./cmd/tp -run TestE2E
-
-  test:e2e:watch:
-    desc: Run E2E tests in watch mode
-    env:
-      TZ: UTC
-    cmds:
-      - echo "Running E2E tests in watch mode... (press Ctrl+C to stop)"
-      - while true; do go test -v ./cmd/tp -run TestE2E; sleep 2; done
-
-  test:verbose:
-    desc: Run all tests with verbose output
-    cmds:
-      - go test -v ./...
-
-  test:update:
-    desc: Update golden files for tests
-    cmds:
-      - go test ./... -update
-
   lint:
-    desc: Run linters (gofmt, golangci-lint)
+    desc: Run linter
     cmds:
-      - gofmt -s -w .
       - golangci-lint run
 
-  fmt:
-    desc: Format code with gofmt
+  # Work scope tasks
+  work:validate:
+    desc: Validate work tasks
     cmds:
-      - gofmt -s -w .
+      - ./tp work validate
+
+  work:gantt:
+    desc: Generate work Gantt chart
+    cmds:
+      - ./tp work gantt --out - --title 'Work Roadmap'
+
+  work:sort:
+    desc: Sort work tasks by due date
+    cmds:
+      - ./tp work sort
+
+  # Private scope tasks
+  private:validate:
+    desc: Validate private tasks
+    cmds:
+      - ./tp private validate
+
+  private:gantt:
+    desc: Generate private Gantt chart
+    cmds:
+      - ./tp private gantt --out private/gantt.md --title 'Private Tasks'
+
+  private:sort:
+    desc: Sort private tasks by due date
+    cmds:
+      - ./tp private sort
+
+  # Convenience tasks
+  validate:all:
+    desc: Validate both work and private tasks
+    cmds:
+      - task: work:validate
+      - task: private:validate
+
+  gantt:all:
+    desc: Generate Gantt charts for both scopes
+    cmds:
+      - task: work:gantt
+      - task: private:gantt
+
+  # Clean tasks
+  clean:
+    desc: Clean build artifacts
+    cmds:
+      - rm -f tp
+      - rm -f gantt.md
+      - rm -f private/gantt.md
