@@ -1,0 +1,14 @@
+P0:
+- 緊急タスク @due(2025-08-20) @kind(task)
+
+P1:
+- 通常タスク @due(2025-08-25) @kind(dev)
+
+P2:
+- 低優先度タスク @due(2025-08-30) @kind(mtg)
+
+Backlog:
+- バックログタスク @due(2025-09-05) @kind(doc)
+
+Done:
+- 完了タスク @due(2025-08-10) @kind(task)
