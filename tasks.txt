@@ -5,6 +5,7 @@ P0:
 P1:
 - 監視・通知の方式検討 @due(2025-08-18) @kind(サービス終了)
 - CLAUDE.mdのテンプレ作成 @due(2025-08-20) @kind(AI運用)
+- Slackチャンネル作成 @due(2025-08-18) @kind(AI運用)
 
 P2:
 - Agentic Codingのフロー図を作る @due(2025-09-30) @kind(AI運用)

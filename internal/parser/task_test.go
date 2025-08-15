@@ -107,7 +107,7 @@ P1:
 		},
 	}
 
-	p := NewParser([]string{"task", "AI運用"})
+	p := NewParser(TestKinds)
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -133,7 +133,7 @@ func TestValidateTask(t *testing.T) {
 	}{
 		{
 			name:  "valid task",
-			kinds: []string{"task", "AI運用"},
+			kinds: TestKinds,
 			task: Task{
 				Section: "P0",
 				Name:    "タスクA",
@@ -147,7 +147,7 @@ func TestValidateTask(t *testing.T) {
 		},
 		{
 			name:  "invalid kind",
-			kinds: []string{"task"},
+			kinds: []string{"task"}, // 意図的に限定
 			task: Task{
 				Section: "P0",
 				Name:    "タスクA",
@@ -163,7 +163,7 @@ func TestValidateTask(t *testing.T) {
 		},
 		{
 			name:  "missing kind",
-			kinds: []string{"task"},
+			kinds: TestKinds,
 			task: Task{
 				Section: "P0",
 				Name:    "タスクA",
@@ -178,7 +178,7 @@ func TestValidateTask(t *testing.T) {
 		},
 		{
 			name:  "invalid date format",
-			kinds: []string{"task"},
+			kinds: TestKinds,
 			task: Task{
 				Section: "P0",
 				Name:    "タスクA",
@@ -194,7 +194,7 @@ func TestValidateTask(t *testing.T) {
 		},
 		{
 			name:  "missing due in P0",
-			kinds: []string{"task"},
+			kinds: TestKinds,
 			task: Task{
 				Section: "P0",
 				Name:    "タスクA",
@@ -209,7 +209,7 @@ func TestValidateTask(t *testing.T) {
 		},
 		{
 			name:  "backlog without due is ok",
-			kinds: []string{"task"},
+			kinds: TestKinds,
 			task: Task{
 				Section: "Backlog",
 				Name:    "タスクA",

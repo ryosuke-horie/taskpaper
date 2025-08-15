@@ -8,7 +8,24 @@ import (
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+	"github.com/spf13/cobra"
 )
+
+// createTestRootCommand creates a new root command instance for testing
+func createTestRootCommand() *cobra.Command {
+	// 新しいインスタンスを作成（グローバル変数の影響を避ける）
+	testRootCmd := &cobra.Command{
+		Use:   "tp",
+		Short: "TaskPaper CLI tool",
+		Long:  `TaskPaper CLI tool for generating Gantt charts and validating task files.`,
+	}
+	
+	// 既存のコマンドを再利用（フラグがグローバル変数にバインドされているため）
+	testRootCmd.AddCommand(ganttCmd)
+	testRootCmd.AddCommand(validateCmd)
+	
+	return testRootCmd
+}
 
 func TestGanttCommand(t *testing.T) {
 	tests := []struct {
@@ -50,14 +67,8 @@ func TestGanttCommand(t *testing.T) {
 			os.WriteFile("kinds.txt", kindsContent, 0644)
 			defer os.Remove("kinds.txt")
 
-			// コマンド実行
-			// フラグをリセット（前のテストの影響を避ける）
-			ganttInFile = "tasks.txt"
-			ganttOutFile = "-"
-			ganttTitle = ""
-			ganttDateFormat = "YYYY-MM-DD"
-			
-			rootCmd := NewRootCommand()
+			// 新しいコマンドインスタンスを作成（グローバル変数を避ける）
+			rootCmd := createTestRootCommand()
 			
 			var buf bytes.Buffer
 			rootCmd.SetOut(&buf)

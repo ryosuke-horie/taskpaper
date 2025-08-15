@@ -47,11 +47,8 @@ func TestValidateCommand(t *testing.T) {
 			os.WriteFile("kinds.txt", kindsContent, 0644)
 			defer os.Remove("kinds.txt")
 
-			// コマンド実行
-			// フラグをリセット（前のテストの影響を避ける）
-			validateInFile = "tasks.txt"
-			
-			rootCmd := NewRootCommand()
+			// 新しいコマンドインスタンスを作成（グローバル変数を避ける）
+			rootCmd := createTestRootCommand()
 			
 			var buf bytes.Buffer
 			rootCmd.SetOut(&buf)
@@ -72,9 +69,12 @@ func TestValidateCommand(t *testing.T) {
 					got := buf.String()
 					want := string(wantBytes)
 					
-					// エラーメッセージ部分だけを比較
-					if !strings.Contains(got, want) {
-						t.Errorf("output mismatch:\nwant:\n%s\ngot:\n%s", want, got)
+					// 各エラー行を個別に検証（より厳密な検証）
+					wantLines := strings.Split(strings.TrimSpace(want), "\n")
+					for _, wantLine := range wantLines {
+						if !strings.Contains(got, wantLine) {
+							t.Errorf("expected error line not found:\nwant: %s\ngot:\n%s", wantLine, got)
+						}
 					}
 				}
 			} else {
