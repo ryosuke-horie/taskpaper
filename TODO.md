@@ -9,7 +9,6 @@
 - [ ] READMEにどんなプロジェクトか記載
 - [ ] dueで並びかえするスクリプトを実装
 - [ ] README/AGENTS 更新: TODO 管理方針と `kinds.txt` の役割を追記
-- [ ] `docs/rules.md` 拡充: 例・エッジケースの追加
 - [ ] 生成スクリプト: `scripts/build-dashboard.mjs` / `scripts/build-agenda.mjs`
 
 ## メモ
