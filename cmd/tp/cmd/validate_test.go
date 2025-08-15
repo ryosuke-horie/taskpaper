@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/r-horie/taskpaper/internal/testhelper"
 )
 
 func TestValidateCommand(t *testing.T) {
@@ -67,21 +69,9 @@ func TestValidateCommand(t *testing.T) {
 			if tt.wantErr {
 				// エラーケースの場合、出力を検証
 				if tt.wantFile != "" {
-					wantBytes, err := os.ReadFile(tt.wantFile)
-					if err != nil {
-						t.Fatalf("failed to read want file: %v", err)
-					}
-
-					got := buf.String()
-					want := string(wantBytes)
-
-					// 各エラー行を個別に検証（より厳密な検証）
-					wantLines := strings.Split(strings.TrimSpace(want), "\n")
-					for _, wantLine := range wantLines {
-						if !strings.Contains(got, wantLine) {
-							t.Errorf("expected error line not found:\nwant: %s\ngot:\n%s", wantLine, got)
-						}
-					}
+					// testhelperのExtractValidationErrors関数を使用してエラーメッセージを抽出
+					extractedOutput := testhelper.ExtractValidationErrors(buf.String())
+					testhelper.CompareStringWithGolden(t, tt.wantFile, extractedOutput)
 				}
 			} else {
 				// 成功ケース
