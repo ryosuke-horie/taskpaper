@@ -12,8 +12,8 @@ func TestValidateCommand(t *testing.T) {
 	tests := []struct {
 		name     string
 		testDir  string
-		wantErr  bool
 		wantFile string
+		wantErr  bool
 	}{
 		{
 			name:    "valid tasks",
@@ -23,8 +23,8 @@ func TestValidateCommand(t *testing.T) {
 		{
 			name:     "invalid tasks",
 			testDir:  "../../../testdata/invalid",
-			wantErr:  true,
 			wantFile: "want.txt",
+			wantErr:  true,
 		},
 	}
 
@@ -32,11 +32,15 @@ func TestValidateCommand(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			// 作業ディレクトリを保存
 			oldDir, _ := os.Getwd()
-			defer os.Chdir(oldDir)
-			
+			defer func() {
+				_ = os.Chdir(oldDir)
+			}()
+
 			// testdataの絶対パスを取得
 			absTestDir, _ := filepath.Abs(tt.testDir)
-			os.Chdir(absTestDir)
+			if err := os.Chdir(absTestDir); err != nil {
+				t.Fatalf("failed to change directory: %v", err)
+			}
 
 			// kinds.txtをコピー
 			kindsPath := filepath.Join(absTestDir, "../common/kinds.txt")
@@ -44,17 +48,19 @@ func TestValidateCommand(t *testing.T) {
 			if err != nil {
 				t.Fatalf("failed to read kinds.txt: %v", err)
 			}
-			os.WriteFile("kinds.txt", kindsContent, 0644)
+			if err := os.WriteFile("kinds.txt", kindsContent, 0600); err != nil {
+				t.Fatalf("failed to write kinds.txt: %v", err)
+			}
 			defer os.Remove("kinds.txt")
 
 			// 新しいコマンドインスタンスを作成（グローバル変数を避ける）
 			rootCmd := createTestRootCommand()
-			
+
 			var buf bytes.Buffer
 			rootCmd.SetOut(&buf)
 			rootCmd.SetErr(&buf)
 			rootCmd.SetArgs([]string{"validate", "--in", "tasks.txt"})
-			
+
 			// os.Exitを避けるため、エラーをキャプチャ
 			cmdErr := rootCmd.Execute()
 
@@ -65,10 +71,10 @@ func TestValidateCommand(t *testing.T) {
 					if err != nil {
 						t.Fatalf("failed to read want file: %v", err)
 					}
-					
+
 					got := buf.String()
 					want := string(wantBytes)
-					
+
 					// 各エラー行を個別に検証（より厳密な検証）
 					wantLines := strings.Split(strings.TrimSpace(want), "\n")
 					for _, wantLine := range wantLines {

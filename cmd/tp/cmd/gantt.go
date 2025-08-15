@@ -58,7 +58,7 @@ func runGantt(cmd *cobra.Command, args []string) error {
 	if ganttOutFile == "-" {
 		cmd.Print(output)
 	} else {
-		if err := os.WriteFile(ganttOutFile, []byte(output), 0644); err != nil {
+		if err := os.WriteFile(ganttOutFile, []byte(output), 0600); err != nil {
 			return fmt.Errorf("failed to write output file: %w", err)
 		}
 	}

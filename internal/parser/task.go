@@ -10,11 +10,11 @@ import (
 )
 
 type Task struct {
-	Section  string
-	Name     string
-	Tags     map[string]string
-	Line     int
-	RawLine  string
+	Tags    map[string]string
+	Section string
+	Name    string
+	RawLine string
+	Line    int
 }
 
 type Parser struct {
