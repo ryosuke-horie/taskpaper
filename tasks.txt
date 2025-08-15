@@ -1,5 +1,4 @@
 P0:
-- slack作成・ルール作成 @due(2025-08-15) @kind(AI運用)
 - AI専任者の役割をタスク化 @due(2025-08-15) @kind(AI運用)
 
 P1:
@@ -71,3 +70,4 @@ Backlog:
 Done:
 - taskpaper調整 @due(2025-08-15) @kind(task)
 - taskpaper→Gantt構築 @due(2025-08-15) @kind(task)
+- slack作成・ルール作成 @due(2025-08-15) @kind(AI運用)
