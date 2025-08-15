@@ -48,8 +48,11 @@ docs`
 		assert.NoError(t, err)
 
 		oldDir, _ := os.Getwd()
-		os.Chdir(tempDir)
-		defer os.Chdir(oldDir)
+		err = os.Chdir(tempDir)
+		assert.NoError(t, err)
+		defer func() {
+			_ = os.Chdir(oldDir)
+		}()
 
 		cmd := NewRootCommand()
 		var buf bytes.Buffer
@@ -94,8 +97,11 @@ docs`
 		assert.NoError(t, err)
 
 		oldDir, _ := os.Getwd()
-		os.Chdir(tempDir)
-		defer os.Chdir(oldDir)
+		err = os.Chdir(tempDir)
+		assert.NoError(t, err)
+		defer func() {
+			_ = os.Chdir(oldDir)
+		}()
 
 		cmd := NewRootCommand()
 		var buf bytes.Buffer
@@ -132,8 +138,11 @@ docs`
 		assert.NoError(t, err)
 
 		oldDir, _ := os.Getwd()
-		os.Chdir(tempDir)
-		defer os.Chdir(oldDir)
+		err = os.Chdir(tempDir)
+		assert.NoError(t, err)
+		defer func() {
+			_ = os.Chdir(oldDir)
+		}()
 
 		cmd := NewRootCommand()
 		var buf bytes.Buffer
@@ -180,8 +189,11 @@ Done:`
 		assert.NoError(t, err)
 
 		oldDir, _ := os.Getwd()
-		os.Chdir(tempDir)
-		defer os.Chdir(oldDir)
+		err = os.Chdir(tempDir)
+		assert.NoError(t, err)
+		defer func() {
+			_ = os.Chdir(oldDir)
+		}()
 
 		cmd := NewRootCommand()
 		var buf bytes.Buffer
@@ -217,8 +229,11 @@ Done:`
 		assert.NoError(t, err)
 
 		oldDir, _ := os.Getwd()
-		os.Chdir(tempDir)
-		defer os.Chdir(oldDir)
+		err = os.Chdir(tempDir)
+		assert.NoError(t, err)
+		defer func() {
+			_ = os.Chdir(oldDir)
+		}()
 
 		cmd := NewRootCommand()
 		var buf bytes.Buffer
@@ -255,8 +270,11 @@ Done:`
 		assert.NoError(t, err)
 
 		oldDir, _ := os.Getwd()
-		os.Chdir(tempDir)
-		defer os.Chdir(oldDir)
+		err = os.Chdir(tempDir)
+		assert.NoError(t, err)
+		defer func() {
+			_ = os.Chdir(oldDir)
+		}()
 
 		cmd := NewRootCommand()
 		var buf bytes.Buffer
@@ -284,8 +302,11 @@ Done:`
 		assert.NoError(t, err)
 
 		oldDir, _ := os.Getwd()
-		os.Chdir(tempDir)
-		defer os.Chdir(oldDir)
+		err = os.Chdir(tempDir)
+		assert.NoError(t, err)
+		defer func() {
+			_ = os.Chdir(oldDir)
+		}()
 
 		cmd := NewRootCommand()
 		var buf bytes.Buffer
@@ -309,8 +330,11 @@ Done:`
 		assert.NoError(t, err)
 
 		oldDir, _ := os.Getwd()
-		os.Chdir(tempDir)
-		defer os.Chdir(oldDir)
+		err = os.Chdir(tempDir)
+		assert.NoError(t, err)
+		defer func() {
+			_ = os.Chdir(oldDir)
+		}()
 
 		cmd := NewRootCommand()
 		var buf bytes.Buffer
@@ -340,8 +364,11 @@ Done:`
 		assert.NoError(t, err)
 
 		oldDir, _ := os.Getwd()
-		os.Chdir(tempDir)
-		defer os.Chdir(oldDir)
+		err = os.Chdir(tempDir)
+		assert.NoError(t, err)
+		defer func() {
+			_ = os.Chdir(oldDir)
+		}()
 
 		cmd := NewRootCommand()
 		var buf bytes.Buffer
@@ -389,4 +416,3 @@ func extractSectionTasks(output, section string) []string {
 	}
 	return tasks
 }
-

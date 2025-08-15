@@ -113,4 +113,3 @@ func sortTasksByDueDate(tasks []parser.Task) {
 		return dateI.Before(dateJ)
 	})
 }
-
