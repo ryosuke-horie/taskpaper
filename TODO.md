@@ -1,17 +1,12 @@
 # プロジェクト TODO
 
-## メインタスク（dueソート機能の追加）
-- [x] 要件整理（Docs/requirement 追加）
-- [x] 仕様と使用法ドキュメント作成（docs/sort.md）
-- [x] `tp sort` 実装（P0–P2の@due昇順ソート）
-- [x] 結合テスト追加（testdata/sort, cmdテスト）
-- [x] README/ops 参照追加（必要に応じて）
+## メインタスク
+- [ ] E2Eテスト: `testscript` で `tp gantt/validate` のファイルI/Oを検証
 
 ## 未実装タスク
 
 ### テスト関連
 - [ ] `-update` フラグ対応のテストヘルパを実装（ゴールデン更新用）
-- [ ] E2Eテスト: `testscript` で `tp gantt/validate` のファイルI/Oを検証
 
 ### ドキュメント整備
 - [ ] README.mdにCLI使用例を追記
