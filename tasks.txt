@@ -8,7 +8,6 @@ P1:
 - 【AI運用: Slack専用チャンネル開設と運用ポリシー周知】 devinのログインアカウント発行 @due(2025-08-18) @kind(AI運用)
 - 【AI運用: Slack投稿事例・Tips等のまとめ作成】 Slack投稿事例・Tips・評価の収集（情報が集まらない場合は翌週（9/1週）に繰り越し） @due(2025-08-25) @kind(AI運用)
 - 【AI運用: Slack投稿事例・Tips等のまとめ作成】 資料作成（情報が集まらない場合は翌週（9/1週）に繰り越し） @due(2025-08-25) @kind(AI運用)
-- 【AI運用: ナレッジ保存用Notion DB整備】 ナレッジ保存用Notion DB構造設計（フィールド定義） @due(2025-08-29) @kind(AI運用)
 
 P2:
 - Agentic Codingのフロー図を作る @due(2025-09-30) @kind(AI運用)
@@ -17,19 +16,21 @@ P2:
 - Pub/Sub_PullWorker_Function実装 @due(2025-08-31) @kind(Sendgrid)
 - バウンス通知のBQ取り込み @due(2025-08-31) @kind(Sendgrid)
 - 【AI運用: Notionデイリーリンク登録】 Notionデイリーリンク登録（毎週金曜） @due(2025-09-05) @kind(AI運用)
+- 【AI運用: 定期的な社内事例共有（茶会・定例等）】 社内茶会／定例での事例共有（隔週／月1） @due(2025-09-05) @kind(AI運用)
+- 【AI運用: 定期的な社内事例共有（茶会・定例等）】 発表資料のひな形作成 @due(2025-09-05) @kind(AI運用)
+- 【AI運用: 定期的な社内事例共有（茶会・定例等）】 最新事例・Tipsの収集 @due(2025-09-05) @kind(AI運用)
+- 【AI運用: 定期的な社内事例共有（茶会・定例等）】 共有後のフィードバック収集＆フォローアップ投稿 @due(2025-09-05) @kind(AI運用)
+- 【AI運用: Slack専用チャンネル開設と運用ポリシー周知】 Slack専用チャンネルの運用ポリシー作成（目的・投稿例・歓迎する内容・禁止事項） @status(done) @kind(AI運用)
 
 Backlog:
 - 工数の消化具合を可視化するツールが欲しい @kind(task)
 - Devinの公式ベストプラクティスを読み込み要点を整理する @kind(task)
 - dotfilesを作成 @kind(task)
 - coreフロントエンド単体テストについて @kind(minor)
+- 従業員数自動化の検証をProbeでIssueを追加 @kind(task)
 
- 
-
-- 【AI運用: 定期的な社内事例共有（茶会・定例等）】 社内茶会／定例での事例共有（隔週／月1） @kind(AI運用)
-- 【AI運用: 定期的な社内事例共有（茶会・定例等）】 発表資料のひな形作成 @kind(AI運用)
-- 【AI運用: 定期的な社内事例共有（茶会・定例等）】 最新事例・Tipsの収集 @kind(AI運用)
-- 【AI運用: 定期的な社内事例共有（茶会・定例等）】 共有後のフィードバック収集＆フォローアップ投稿 @kind(AI運用)
+- 【AI運用: ナレッジ保存用Notion DB整備】 ナレッジ保存用Notion DB構造設計（フィールド定義） @kind(AI運用)
+- 【AI運用: ナレッジ保存用Notion DB整備】 Notion初期データ投入（Slackや個人アウトプット先リンク） @kind(AI運用)
 
 - 【AI運用: Cloud Code/Action テンプレ作成】 Cloud Code/Action COREテンプレ作成 @kind(AI運用)
 - 【AI運用: Cloud Code/Action テンプレ作成】 Cloud Code/Action CUSTテンプレ作成 @kind(AI運用)
@@ -49,16 +50,7 @@ Backlog:
 - 【AI運用: レポート作成】 グラフ・サマリー作成 @kind(AI運用)
 - 【AI運用: レポート作成】 ドキュメント化＆提出 @kind(AI運用)
 
-- 【AI運用: AI活用による業務自動化・負荷軽減】 AI活用による業務自動化対象の洗い出し（レビュー・監視・一次対応） @kind(AI運用)
-- 【AI運用: AI活用による業務自動化・負荷軽減】 対象業務の手順分析 @kind(AI運用)
-- 【AI運用: AI活用による業務自動化・負荷軽減】 自動化ツール選定（Claude Code、Devin等） @kind(AI運用)
-- 【AI運用: AI活用による業務自動化・負荷軽減】 PoC実装＆テスト @kind(AI運用)
-- 【AI運用: AI活用による業務自動化・負荷軽減】 効果測定（削減時間、精度） @kind(AI運用)
-- 【AI運用: AI活用による業務自動化・負荷軽減】 本番導入＆マニュアル作成 @kind(AI運用)
-- 【AI運用: Slack専用チャンネル開設と運用ポリシー周知】 Slack専用チャンネルの運用ポリシー作成（目的・投稿例・歓迎する内容・禁止事項） @status(done) @kind(AI運用)
-
 Done:
 - taskpaper調整 @due(2025-08-15) @kind(task)
 - taskpaper→Gantt構築 @due(2025-08-15) @kind(task)
 - slack作成・ルール作成 @due(2025-08-15) @kind(AI運用)
-- 従業員数自動化の検証をProbeでIssueを追加 @kind(task)
