@@ -16,6 +16,17 @@ tasks:
     cmds:
       - ./tp validate --in tasks.txt
 
+  sort:
+    desc: Sort tasks.txt by due date (in-place)
+    cmds:
+      - ./tp sort --in tasks.txt --out tasks.txt
+      - echo "✓ tasks.txt has been sorted by due date"
+
+  sort-preview:
+    desc: Preview sorted tasks without saving
+    cmds:
+      - ./tp sort --in tasks.txt --out -
+
   all:
     desc: Validate and generate Gantt chart
     deps: [validate, gantt]
