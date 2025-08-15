@@ -5,6 +5,7 @@
 
 ## 未完了
 - [ ] Gantt生成スクリプト実装
+- [ ] dueで並びかえするスクリプトを実装
 - [ ] バリデーション実装: `scripts/validate.mjs` で `kinds.txt` を読み、`@kind` を厳密一致で検査
 - [ ] README/AGENTS 更新: TODO 管理方針と `kinds.txt` の役割を追記
 - [ ] `docs/rules.md` 拡充: 例・エッジケースの追加
