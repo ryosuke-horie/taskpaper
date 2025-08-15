@@ -1,0 +1,5 @@
+Validation errors found:
+  - line 2: invalid @kind value 'invalid_kind'
+  - line 3: invalid @due date format (expected YYYY-MM-DD): 2025/08/15
+  - line 4: missing required @kind tag
+  - line 7: task must have either @due or @repeat

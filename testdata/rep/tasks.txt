@@ -1,0 +1,17 @@
+P0:
+- 緊急タスク @due(2025-08-15) @kind(task) @status(doing)
+- 重要タスク @due(2025-08-15) @kind(AI運用) @status(done)
+
+P1:
+- 検討タスク @due(2025-08-18) @kind(サービス終了) @status(blocked)
+- 通常タスク @due(2025-08-20) @kind(task)
+
+P2:
+- 長期タスク @start(2025-08-25) @end(2025-08-30) @kind(task)
+- マイルストーン @due(2025-09-01) @kind(minor)
+
+Backlog:
+- 未定タスク @due(2025-12-31) @kind(task)
+
+Done:
+- 完了タスク @due(2025-08-10) @kind(task) @status(done)

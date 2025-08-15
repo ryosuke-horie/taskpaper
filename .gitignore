@@ -4,6 +4,6 @@ agenda.md
 gantt.md
 
 # Go build outputs (optional convenience)
-tp
+/tp
 dist/
 bin/
