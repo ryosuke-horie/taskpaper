@@ -21,8 +21,8 @@ func CompareWithGolden(t *testing.T, goldenPath string, actual []byte) {
 		if err := os.MkdirAll(dir, 0755); err != nil {
 			t.Fatalf("failed to create directory for golden file: %v", err)
 		}
-		
-		if err := os.WriteFile(goldenPath, actual, 0644); err != nil {
+
+		if err := os.WriteFile(goldenPath, actual, 0600); err != nil {
 			t.Fatalf("failed to update golden file: %v", err)
 		}
 		t.Logf("Updated golden file: %s", goldenPath)
@@ -37,7 +37,7 @@ func CompareWithGolden(t *testing.T, goldenPath string, actual []byte) {
 
 	expectedStr := strings.TrimSpace(string(expected))
 	actualStr := strings.TrimSpace(string(actual))
-	
+
 	if expectedStr != actualStr {
 		t.Errorf("output mismatch with golden file %s\nexpected:\n%s\n\nactual:\n%s",
 			goldenPath, expectedStr, actualStr)
@@ -49,3 +49,4 @@ func CompareStringWithGolden(t *testing.T, goldenPath string, actual string) {
 	t.Helper()
 	CompareWithGolden(t, goldenPath, []byte(actual))
 }
+

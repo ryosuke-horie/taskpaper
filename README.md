@@ -125,6 +125,15 @@ task test:verbose
 
 # E2Eテストをウォッチモード で実行
 task test:e2e:watch
+
+# ゴールデンファイルを更新（テストの期待値を更新）
+task test:update
+
+# コードのフォーマット
+task fmt
+
+# Lintチェック（フォーマット + golangci-lint）
+task lint
 ```
 
 ### E2Eテスト概要

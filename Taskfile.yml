@@ -65,3 +65,19 @@ tasks:
     desc: Run all tests with verbose output
     cmds:
       - go test -v ./...
+
+  test:update:
+    desc: Update golden files for tests
+    cmds:
+      - go test ./... -update
+
+  lint:
+    desc: Run linters (gofmt, golangci-lint)
+    cmds:
+      - gofmt -s -w .
+      - golangci-lint run
+
+  fmt:
+    desc: Format code with gofmt
+    cmds:
+      - gofmt -s -w .

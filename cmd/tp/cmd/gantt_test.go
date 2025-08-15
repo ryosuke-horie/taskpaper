@@ -85,7 +85,7 @@ func TestGanttCommand(t *testing.T) {
 			}
 
 			got := strings.TrimSpace(buf.String())
-			
+
 			// テストヘルパーを使用してゴールデンファイルと比較
 			testhelper.CompareStringWithGolden(t, tt.wantFile, got)
 		})
