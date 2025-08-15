@@ -1,24 +1,22 @@
 # golangci-lint v2 configuration
 # https://golangci-lint.run/usage/configuration/
 
+version: "2"
+
 run:
   timeout: 5m
   tests: true
 
 linters:
-  default: fast  # Use fast linters by default
   enable:
-    # Default linters
+    # Default linters (already enabled by default in v2)
     - errcheck      # Errcheck is a program for checking for unchecked errors
-    - gosimple      # Linter for Go source code that specializes in simplifying code
     - govet         # Vet examines Go source code and reports suspicious constructs
     - ineffassign   # Detects when assignments to existing variables are not used
     - staticcheck   # It's a set of rules from staticcheck
     - unused        # Checks for unused constants, variables, functions and types
     
     # Additional linters
-    - gofmt         # Gofmt checks whether code was gofmt-ed
-    - goimports     # Check import statements are formatted
     - misspell      # Finds commonly misspelled English words in comments
     - revive        # Fast, configurable, extensible, flexible, and beautiful linter for Go
     - unconvert     # Remove unnecessary type conversions
@@ -30,9 +28,6 @@ linters:
     - copyloopvar   # Checks for loop variables used in parallel tests/goroutines
 
 linters-settings:
-  gofmt:
-    simplify: true
-  
   govet:
     enable-all: true
   
