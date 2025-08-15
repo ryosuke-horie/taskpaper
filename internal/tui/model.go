@@ -36,14 +36,14 @@ func NewModel(tasksPath string) (*Model, error) {
 	}
 
 	ta := textarea.New()
-	ta.Placeholder = "タスクの更新内容を自然言語で入力... (Enter: 送信, Shift+Enter: 改行, /: コマンド)"
+	ta.Placeholder = "タスクの更新内容を自然言語で入力... (Enter: 送信, /: コマンド)"
 	ta.CharLimit = 500
 	ta.ShowLineNumbers = false
 	ta.SetWidth(80)
-	ta.SetHeight(3)
+	ta.SetHeight(1)
 	ta.Focus()
 
-	vp := viewport.New(80, 20)
+	vp := viewport.New(80, 25)
 	vp.SetContent(string(content))
 
 	s := spinner.New()
@@ -84,11 +84,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.width = msg.Width
 		m.height = msg.Height
 
-		// Layout: viewport for tasks display, textarea at bottom
-		// Ensure viewport height is reasonable (not too tall)
-		viewportHeight := m.height - 8 // Leave space for textarea, status, and borders
-		if viewportHeight > 15 {
-			viewportHeight = 15 // Cap at 15 lines to ensure everything fits
+		// Layout: viewport for tasks display (25 lines), textarea at bottom (1 line)
+		// Ensure viewport height is reasonable
+		viewportHeight := m.height - 6 // Leave space for textarea (1 line), status, and borders
+		if viewportHeight > 25 {
+			viewportHeight = 25 // Cap at 25 lines for better visibility
 		}
 		if viewportHeight < 5 {
 			viewportHeight = 5 // Minimum height
