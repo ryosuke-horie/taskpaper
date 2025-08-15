@@ -36,3 +36,13 @@
 - [ ] `cmd/tp/main.go` は `os.Exit` のみ、`cmd/tp/cmd/*.go` に `RunE`
 - [ ] ロジックは `pkg/parse|validate|gantt` に分離し、`io.Reader/Writer` を受け取る純関数化
 - [ ] 日付/ロケーションは注入可能にしてテストで固定
+
+## その他の実装タスク（テスト以外）
+- [ ] `version` / `completion` サブコマンドの追加（`tp version`/`tp completion bash|zsh|fish|pwsh`）
+- [ ] `Taskfile.yml` と README の整合（使い方・サブコマンド・フラグ説明を同期）
+- [ ] `validate` のエラーメッセージ改善（行番号＋該当行の抜粋、違反コード）
+- [ ] `gantt` の期間表現の網羅（`@start`/`@end`/`@span` の相互運用と優先順位を明文化・実装）
+- [ ] `kinds.txt` ロード失敗時のフォールバック方針（警告＋全件invalid or 許容のどちらかを決定して実装）
+- [ ] `.gitignore` の見直し（`gantt.md` など生成物の無視設定、`tp`/`bin/`/`dist/`）
+- [ ] CI 導入（Go 1.23 で `go test ./... -race`、必要なら `tp gantt` の成果物をアーティファクト添付）
+- [ ] ドキュメント整備（`docs/requirement/*` と実装の差分解消、CLI の使用例を README に追記）
