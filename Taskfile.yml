@@ -33,6 +33,11 @@ tasks:
     cmds:
       - ./tp work sort
 
+  work:tui:
+    desc: Start TUI for work tasks
+    cmds:
+      - ./tp work tui
+
   # Private scope tasks
   private:validate:
     desc: Validate private tasks
@@ -48,6 +53,11 @@ tasks:
     desc: Sort private tasks by due date
     cmds:
       - ./tp private sort
+
+  private:tui:
+    desc: Start TUI for private tasks
+    cmds:
+      - ./tp private tui
 
   # Convenience tasks
   validate:all:

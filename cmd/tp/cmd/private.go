@@ -3,7 +3,10 @@ package cmd
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/r-horie/taskpaper/internal/tui"
 	"github.com/r-horie/taskpaper/pkg/parse"
 	"github.com/r-horie/taskpaper/pkg/validate"
 	"github.com/spf13/cobra"
@@ -60,6 +63,20 @@ func init() {
 	privateSortCmd.Flags().StringVar(&privateSortInFile, "in", "private/tasks.txt", "Input tasks file")
 	privateSortCmd.Flags().StringVar(&privateSortOutFile, "out", "private/tasks.txt", "Output tasks file (will overwrite if same as input)")
 	privateCmd.AddCommand(privateSortCmd)
+
+	// Add tui subcommand for private scope
+	privateTUICmd := &cobra.Command{
+		Use:   "tui",
+		Short: "Start TUI mode for private tasks",
+		Long: `Start an interactive TUI (Terminal User Interface) mode for private tasks.
+The TUI shows:
+- private/tasks.txt content in the upper area
+- Natural language input area at the bottom
+- Use Enter to send, Shift+Enter for newline
+- Type / for slash commands (/exit, /reset)`,
+		RunE: runPrivateTUI,
+	}
+	privateCmd.AddCommand(privateTUICmd)
 }
 
 // runPrivateValidate is a wrapper that uses private scope paths
@@ -137,4 +154,32 @@ func runPrivateSort(cmd *cobra.Command, args []string) error {
 	}()
 
 	return runSort(cmd, args)
+}
+
+// runPrivateTUI starts TUI with private scope path
+func runPrivateTUI(cmd *cobra.Command, args []string) error {
+	// Get the private/tasks.txt path
+	wd, err := os.Getwd()
+	if err != nil {
+		return fmt.Errorf("failed to get working directory: %w", err)
+	}
+
+	tasksPath := filepath.Join(wd, "private", "tasks.txt")
+	if _, statErr := os.Stat(tasksPath); os.IsNotExist(statErr) {
+		return fmt.Errorf("private/tasks.txt not found in %s", wd)
+	}
+
+	// Create the TUI model
+	model, err := tui.NewModel(tasksPath)
+	if err != nil {
+		return fmt.Errorf("failed to initialize TUI: %w", err)
+	}
+
+	// Start the Bubbletea program
+	p := tea.NewProgram(model, tea.WithAltScreen())
+	if _, err := p.Run(); err != nil {
+		return fmt.Errorf("failed to run TUI: %w", err)
+	}
+
+	return nil
 }

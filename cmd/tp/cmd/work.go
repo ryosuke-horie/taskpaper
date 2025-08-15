@@ -45,4 +45,18 @@ func init() {
 	workSortCmd.Flags().StringVar(&sortInFile, "in", "tasks.txt", "Input tasks file")
 	workSortCmd.Flags().StringVar(&sortOutFile, "out", "tasks.txt", "Output tasks file (will overwrite if same as input)")
 	workCmd.AddCommand(workSortCmd)
+
+	// Add tui subcommand for work scope
+	workTUICmd := &cobra.Command{
+		Use:   "tui",
+		Short: "Start TUI mode for work tasks",
+		Long: `Start an interactive TUI (Terminal User Interface) mode for work tasks.
+The TUI shows:
+- tasks.txt content in the upper area
+- Natural language input area at the bottom
+- Use Enter to send, Shift+Enter for newline
+- Type / for slash commands (/exit, /reset)`,
+		RunE: runTUI,
+	}
+	workCmd.AddCommand(workTUICmd)
 }
