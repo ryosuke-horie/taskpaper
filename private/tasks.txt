@@ -1,6 +1,7 @@
 P0:
 
 P1:
+- form plus 自動メール受付の追加実装 @due(2025-08-31) @kind(HKStudioHP)
 
 P2:
 
