@@ -1,0 +1,17 @@
+P0:
+- 週次運用のドライラン実施 @due(2025-08-20) @kind(ops)
+- プロンプト整備（ダッシュボード/アジェンダ） @due(2025-08-22) @kind(ai)
+- PRテンプレート作成 @due(2025-08-23) @kind(ops)
+
+P1:
+- Makefile 雛形追加（dashboard/agenda/validate） @due(2025-08-29) @kind(minor)
+- scripts/validate.mjs の設計 @due(2025-09-02) @kind(research)
+- CI 設定（validateをPRで実行） @due(2025-09-05) @kind(ops)
+
+P2:
+- scripts/build-dashboard.mjs の実装 @due(2025-09-12) @kind(major)
+- scripts/build-agenda.mjs の実装 @due(2025-09-19) @kind(major)
+
+Backlog:
+- タグ体系の見直し（examples整備） @due(2025-12-31) @kind(mgmt)
+- コントリビューションガイド英文化 @due(2025-12-31) @kind(misc)
