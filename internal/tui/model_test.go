@@ -105,17 +105,17 @@ func TestHandleSlashCommand(t *testing.T) {
 					t.Errorf("expected QuitMsg for /exit")
 				}
 			case "/reset":
-				if statusMsg, ok := msg.(statusMsg); ok {
-					if !strings.Contains(string(statusMsg), "再読み込み") {
-						t.Errorf("expected reload message, got %s", statusMsg)
+				if status, ok := msg.(statusMsg); ok {
+					if !strings.Contains(string(status), "再読み込み") {
+						t.Errorf("expected reload message, got %s", status)
 					}
 				} else {
 					t.Errorf("expected statusMsg for /reset")
 				}
 			default:
-				if statusMsg, ok := msg.(statusMsg); ok {
-					if string(statusMsg) != tt.wantMsg {
-						t.Errorf("expected %q, got %q", tt.wantMsg, statusMsg)
+				if status, ok := msg.(statusMsg); ok {
+					if string(status) != tt.wantMsg {
+						t.Errorf("expected %q, got %q", tt.wantMsg, status)
 					}
 				} else {
 					t.Errorf("expected statusMsg for unknown command")
@@ -141,10 +141,10 @@ func TestWindowSizeHandling(t *testing.T) {
 	defer model.watcher.Close()
 
 	tests := []struct {
-		name           string
-		width          int
-		height         int
-		wantMaxHeight  int
+		name          string
+		width         int
+		height        int
+		wantMaxHeight int
 	}{
 		{
 			name:          "normal size",
@@ -212,27 +212,27 @@ func TestStatusMessages(t *testing.T) {
 	defer model.watcher.Close()
 
 	tests := []struct {
-		name       string
-		msg        tea.Msg
-		wantStatus string
+		name           string
+		msg            tea.Msg
+		wantStatus     string
 		wantProcessing bool
 	}{
 		{
-			name:       "claude response success",
-			msg:        claudeResponseMsg{err: nil},
-			wantStatus: "タスクを更新しました",
+			name:           "claude response success",
+			msg:            claudeResponseMsg{err: nil},
+			wantStatus:     "タスクを更新しました",
 			wantProcessing: false,
 		},
 		{
-			name:       "claude response error",
-			msg:        claudeResponseMsg{err: os.ErrNotExist},
-			wantStatus: "Error:",
+			name:           "claude response error",
+			msg:            claudeResponseMsg{err: os.ErrNotExist},
+			wantStatus:     "Error:",
 			wantProcessing: false,
 		},
 		{
-			name:       "status message",
-			msg:        statusMsg("カスタムメッセージ"),
-			wantStatus: "カスタムメッセージ",
+			name:           "status message",
+			msg:            statusMsg("カスタムメッセージ"),
+			wantStatus:     "カスタムメッセージ",
 			wantProcessing: false,
 		},
 	}
@@ -242,7 +242,7 @@ func TestStatusMessages(t *testing.T) {
 			// Reset model state for each test
 			model.processing = false
 			model.statusMessage = ""
-			
+
 			// Set processing to true initially for claude response tests
 			if _, ok := tt.msg.(claudeResponseMsg); ok {
 				model.processing = true
@@ -344,7 +344,7 @@ func TestKeyboardInput(t *testing.T) {
 	t.Run("quit on Ctrl+C", func(t *testing.T) {
 		msg := tea.KeyMsg{Type: tea.KeyCtrlC}
 		_, cmd := model.Update(msg)
-		
+
 		// Should return a quit command
 		if cmd == nil {
 			t.Error("expected quit command for Ctrl+C")
@@ -354,7 +354,7 @@ func TestKeyboardInput(t *testing.T) {
 	t.Run("quit on Esc", func(t *testing.T) {
 		msg := tea.KeyMsg{Type: tea.KeyEsc}
 		_, cmd := model.Update(msg)
-		
+
 		// Should return a quit command
 		if cmd == nil {
 			t.Error("expected quit command for Esc")
@@ -365,7 +365,7 @@ func TestKeyboardInput(t *testing.T) {
 		model.processing = true
 		msg := tea.KeyMsg{Type: tea.KeyEnter}
 		updatedModel, cmd := model.Update(msg)
-		
+
 		// Should return nil command when processing
 		if cmd != nil {
 			t.Error("expected no command during processing")
