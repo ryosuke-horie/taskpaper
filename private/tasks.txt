@@ -4,12 +4,15 @@ P0:
 - リプレース対応 @due(2025-08-31) @kind(ヒデズキックHP)
 
 P1:
-- form plus 自動メール受付の追加実装 @due(2025-08-31) @kind(HKStudioHP)
+- Form実装&自動メール受付の追加実装 @due(2025-08-31) @kind(HKStudioHP)
+- 制約理論本を読了 @due(2025-08-31) @kind(yomimono)
 
 P2:
+- Googleのソフトウェアエンジニアリングを読了 @due(2025-09-30) @kind(yomimono)
+- ドメイン駆動設計を読了 @due(2025-10-30) @kind(yomimono)
 
 Backlog:
 
 - ドメイン移行 @kind(ヒデズキックHP)
-
-Done:
+- AI専任者になった件のブログ執筆 @kind(blog)
+- 道場パスv2設計 @kind(道場パス)
