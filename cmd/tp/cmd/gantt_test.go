@@ -19,11 +19,11 @@ func createTestRootCommand() *cobra.Command {
 		Short: "TaskPaper CLI tool",
 		Long:  `TaskPaper CLI tool for generating Gantt charts and validating task files.`,
 	}
-	
+
 	// 既存のコマンドを再利用（フラグがグローバル変数にバインドされているため）
 	testRootCmd.AddCommand(ganttCmd)
 	testRootCmd.AddCommand(validateCmd)
-	
+
 	return testRootCmd
 }
 
@@ -31,8 +31,8 @@ func TestGanttCommand(t *testing.T) {
 	tests := []struct {
 		name     string
 		testDir  string
-		args     []string
 		wantFile string
+		args     []string
 	}{
 		{
 			name:     "minimal tasks",
@@ -52,11 +52,15 @@ func TestGanttCommand(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			// 作業ディレクトリを保存
 			oldDir, _ := os.Getwd()
-			defer os.Chdir(oldDir)
-			
+			defer func() {
+				_ = os.Chdir(oldDir)
+			}()
+
 			// testdataの絶対パスを取得
 			absTestDir, _ := filepath.Abs(tt.testDir)
-			os.Chdir(absTestDir)
+			if err := os.Chdir(absTestDir); err != nil {
+				t.Fatalf("failed to change directory: %v", err)
+			}
 
 			// kinds.txtをコピー
 			kindsPath := filepath.Join(absTestDir, "../common/kinds.txt")
@@ -64,18 +68,20 @@ func TestGanttCommand(t *testing.T) {
 			if err != nil {
 				t.Fatalf("failed to read kinds.txt: %v", err)
 			}
-			os.WriteFile("kinds.txt", kindsContent, 0644)
+			if writeErr := os.WriteFile("kinds.txt", kindsContent, 0600); writeErr != nil {
+				t.Fatalf("failed to write kinds.txt: %v", writeErr)
+			}
 			defer os.Remove("kinds.txt")
 
 			// 新しいコマンドインスタンスを作成（グローバル変数を避ける）
 			rootCmd := createTestRootCommand()
-			
+
 			var buf bytes.Buffer
 			rootCmd.SetOut(&buf)
 			rootCmd.SetArgs(append(tt.args, "--in", "tasks.txt", "--out", "-"))
-			
-			if err := rootCmd.Execute(); err != nil {
-				t.Fatalf("command failed: %v", err)
+
+			if execErr := rootCmd.Execute(); execErr != nil {
+				t.Fatalf("command failed: %v", execErr)
 			}
 
 			// 期待値を読み込み

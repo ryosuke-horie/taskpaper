@@ -1,0 +1,105 @@
+# golangci-lint configuration
+# https://golangci-lint.run/usage/configuration/
+
+run:
+  timeout: 5m
+  tests: true
+
+linters:
+  enable:
+    # Default linters
+    - errcheck      # Errcheck is a program for checking for unchecked errors
+    - gosimple      # Linter for Go source code that specializes in simplifying code
+    - govet         # Vet examines Go source code and reports suspicious constructs
+    - ineffassign   # Detects when assignments to existing variables are not used
+    - staticcheck   # It's a set of rules from staticcheck
+    - unused        # Checks for unused constants, variables, functions and types
+    
+    # Additional linters
+    - gofmt         # Gofmt checks whether code was gofmt-ed
+    - goimports     # Check import statements are formatted
+    - misspell      # Finds commonly misspelled English words in comments
+    - revive        # Fast, configurable, extensible, flexible, and beautiful linter for Go
+    - unconvert     # Remove unnecessary type conversions
+    - unparam       # Reports unused function parameters
+    - gosec         # Inspects source code for security problems
+    - bodyclose     # Checks whether HTTP response body is closed successfully
+    - nakedret      # Finds naked returns in functions greater than a specified function length
+    - prealloc      # Finds slice declarations that could potentially be preallocated
+    - copyloopvar   # Checks for loop variables used in parallel tests/goroutines
+
+  disable-all: false
+
+linters-settings:
+  gofmt:
+    simplify: true
+  
+  govet:
+    enable-all: true
+  
+  misspell:
+    locale: US
+  
+  unparam:
+    check-exported: false
+  
+  nakedret:
+    max-func-lines: 30
+  
+  prealloc:
+    simple: true
+    range-loops: true
+    for-loops: true
+  
+  revive:
+    rules:
+      - name: blank-imports
+      - name: context-as-argument
+      - name: context-keys-type
+      - name: dot-imports
+      - name: error-return
+      - name: error-strings
+      - name: error-naming
+      - name: exported
+      - name: if-return
+      - name: increment-decrement
+      - name: var-naming
+      - name: var-declaration
+      - name: package-comments
+      - name: range
+      - name: receiver-naming
+      - name: time-naming
+      - name: unexported-return
+      - name: indent-error-flow
+      - name: errorf
+
+issues:
+  exclude-dirs:
+    - vendor
+    - testdata
+  
+  exclude-files:
+    - ".*\\.pb\\.go$"
+    - ".*\\.gen\\.go$"
+  
+  exclude-rules:
+    # Exclude some linters from running on tests files
+    - path: _test\.go
+      linters:
+        - gosec
+        - unparam
+        - prealloc
+    
+    # Exclude known issues in generated files
+    - path: internal/parser/testdata\.go
+      linters:
+        - unused
+  
+  # Maximum issues count per one linter
+  max-issues-per-linter: 50
+  
+  # Maximum count of issues with the same text
+  max-same-issues: 10
+  
+  # Show only new issues created after git revision
+  new: false

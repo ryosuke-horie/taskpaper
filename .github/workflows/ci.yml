@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'cmd/**'
+      - 'internal/**'
+      - 'testdata/**'
+      - '.golangci.yml'
+      - 'go.mod'
+      - 'go.sum'
+      - 'Taskfile.yml'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'cmd/**'
+      - 'internal/**'
+      - 'testdata/**'
+      - '.golangci.yml'
+      - 'go.mod'
+      - 'go.sum'
+      - 'Taskfile.yml'
+      - '.github/workflows/ci.yml'
+
+jobs:
+  ci:
+    name: Test, Lint & Build
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Setup Go
+      uses: actions/setup-go@v5
+      with:
+        go-version: '1.23'
+        cache: true
+    
+    - name: Download dependencies
+      run: go mod download
+    
+    - name: Run tests
+      run: go test -v -race -coverprofile=coverage.out ./...
+    
+    - name: golangci-lint
+      uses: golangci/golangci-lint-action@v6
+      with:
+        version: latest
+        args: --timeout=5m
+    
+    - name: Build binary
+      run: go build -v -o tp ./cmd/tp
+    
+    - name: Verify binary
+      run: |
+        ./tp --help
+        ./tp gantt --help
+        ./tp validate --help
+        
+        # Quick smoke test
+        echo "P0:" > test_tasks.txt
+        echo "- テストタスク @due(2025-08-15) @kind(task)" >> test_tasks.txt
+        echo "task" > kinds.txt
+        ./tp validate --in test_tasks.txt
+        ./tp gantt --in test_tasks.txt --out - --title "Test"
