@@ -20,17 +20,17 @@ P2:
 - 【AI運用: 定期的な社内事例共有（茶会・定例等）】 発表資料のひな形作成 @due(2025-09-05) @kind(AI運用)
 - 【AI運用: 定期的な社内事例共有（茶会・定例等）】 最新事例・Tipsの収集 @due(2025-09-05) @kind(AI運用)
 - 【AI運用: 定期的な社内事例共有（茶会・定例等）】 共有後のフィードバック収集＆フォローアップ投稿 @due(2025-09-05) @kind(AI運用)
-- 【AI運用: Slack専用チャンネル開設と運用ポリシー周知】 Slack専用チャンネルの運用ポリシー作成（目的・投稿例・歓迎する内容・禁止事項） @status(done) @kind(AI運用)
+ 
+ - 【AI運用: ナレッジ保存用Notion DB整備】 ナレッジ保存用Notion DB設計改善 @due(2025-08-28) @kind(AI運用)
 
 Backlog:
 - 工数の消化具合を可視化するツールが欲しい @kind(task)
 - Devinの公式ベストプラクティスを読み込み要点を整理する @kind(task)
 - dotfilesを作成 @kind(task)
 - coreフロントエンド単体テストについて @kind(minor)
-- 従業員数自動化の検証をProbeでIssueを追加 @kind(task)
+ 
 
-- 【AI運用: ナレッジ保存用Notion DB整備】 ナレッジ保存用Notion DB構造設計（フィールド定義） @kind(AI運用)
-- 【AI運用: ナレッジ保存用Notion DB整備】 Notion初期データ投入（Slackや個人アウトプット先リンク） @kind(AI運用)
+ - 【AI運用: ナレッジ保存用Notion DB整備】 Notion初期データ投入（Slackや個人アウトプット先リンク） @kind(AI運用)
 
 - 【AI運用: Cloud Code/Action テンプレ作成】 Cloud Code/Action COREテンプレ作成 @kind(AI運用)
 - 【AI運用: Cloud Code/Action テンプレ作成】 Cloud Code/Action CUSTテンプレ作成 @kind(AI運用)
@@ -54,3 +54,5 @@ Done:
 - taskpaper調整 @due(2025-08-15) @kind(task)
 - taskpaper→Gantt構築 @due(2025-08-15) @kind(task)
 - slack作成・ルール作成 @due(2025-08-15) @kind(AI運用)
+ - 【AI運用: Slack専用チャンネル開設と運用ポリシー周知】 Slack専用チャンネルの運用ポリシー作成（目的・投稿例・歓迎する内容・禁止事項） @status(done) @kind(AI運用)
+ - 従業員数自動化の検証をProbeでIssueを追加 @status(done) @kind(task)
