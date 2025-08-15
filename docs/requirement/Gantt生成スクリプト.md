@@ -1,40 +1,63 @@
-# Gantt生成スクリプト（Go）要件
+# Gantt/CLI（Go, Cobra）要件
 
 ## 目的
-- `tasks.txt` を入力として、Mermaid Gantt のコードブロックを生成するCLIをGoで実装する。
-- ダッシュボード生成系とは分離し、本ツールはGantt部分のみを出力する。
+- `tasks.txt` を入力として各種生成・検証を行う Go CLI を提供する。
+- サブコマンドで機能を分割し、面倒な呼び出しは Taskfile から簡単に実行できるようにする。
 
-## 入力仕様（tasks.txt）
-- 形式: TaskPaper風。一行一タスク。先頭が `- ` の行をタスクとして解釈。
-- セクション: `P0:`, `P1:`, `P2:` のみをGantt対象に含める（`Backlog:`/`Routines:` は対象外）。
-- 必須タグ: `@kind(<KIND>)`。期日タスクは `@due(YYYY-MM-DD)` が必要（`@repeat` は対象外）。
-- 任意タグ: `@status(ready|doing|blocked|done)` など。`@start(YYYY-MM-DD)`, `@span(<Nd|Nw>)` を将来拡張として解釈可。
-- `@kind` はルートの `kinds.txt` に厳密一致（未知は警告の上で無視）。
+## 前提
+- 言語: Go 1.23
+- フレームワーク: Cobra（`spf13/cobra`）
+- 種別集合: ルートの `kinds.txt`
+- 入力ファイル: `tasks.txt`（TaskPaper風。一行一タスク）
 
-## 出力仕様（Mermaid）
-- フォーマット: 
-  - 先頭: ```mermaid + `gantt`、`dateFormat YYYY-MM-DD`。
-  - セクションは P0/P1/P2 の順に `section` として出力。
-- タスク行:
-  - 期日だけのタスク: マイルストーンとして出力（例: `:milestone, 2025-08-20, 0d`）。
-  - `@start` と `@span` が揃う場合は期間タスクとして出力（例: `:active, 2025-08-10, 5d`）。
-- ステータスと装飾（Mermaidのマーカー）:
-  - `@status(doing)` → `active`、`@status(done)` → `done`、`@status(blocked)` → `crit`、未指定は無指定。
-- 並び順: セクション内で `@due`（または `@start`）昇順→タスク名昇順の安定ソート。
+## サブコマンド設計（Cobra）
+- `gantt`:
+  - 役割: `tasks.txt` → Mermaid Gantt コードブロックを生成
+  - 対象: `P0:` `P1:` `P2:` のみ。`Backlog:`/`Routines:` は対象外
+  - 期日のみタスクはマイルストーン出力。`@start`+`@span` があれば期間タスク
+  - フラグ: `--in`(default `tasks.txt`), `--out`(default stdout), `--title`, `--date-format`(default `YYYY-MM-DD`)
+- `validate`:
+  - 役割: 形式検証（`@kind` は `kinds.txt` に厳密一致、`@due` は `YYYY-MM-DD`、`@repeat` は `daily|weekdays|weekly|monthly`。`@due` と `@repeat` は排他）
+  - 出力: 違反行の一覧（行番号/理由）。違反ありで終了コード1
+- `version` / `completion`:
+  - 役割: バージョン表示、シェル補完生成
+- 予約（将来）: `dashboard`, `agenda`
 
-## CLI仕様
-- コマンド例: `ganttgen -in tasks.txt -out - -title "Roadmap" -date-format YYYY-MM-DD`
-- フラグ:
-  - `-in` 入力ファイル（デフォルト: `tasks.txt`）
-  - `-out` 出力パス（`-` でstdout、デフォルト: stdout）
-  - `-title` Mermaidの `title`（省略可）
-  - `-date-format` デフォルトは `YYYY-MM-DD`
+## 入力ルール（抜粋）
+- セクション: `P0:`, `P1:`, `P2:`, `Backlog:`, `Routines:`
+- 必須: `@kind(<KIND>)`
+- 期日タスク: `@due(YYYY-MM-DD)` を付与
+- 定期タスク: `@repeat(daily|weekdays|weekly|monthly)` を付与（Gantt対象外）
 
-## エラーハンドリング
-- パース不能/日付不正/未知kindは stderr に警告出力し、その行はスキップ。
-- 致命的エラー（入出力不能）は非0終了コード。
+## 出力（Mermaid Gantt）
+- ヘッダ: ```mermaid + `gantt`, `dateFormat YYYY-MM-DD`、任意で `title`
+- セクション順: P0 → P1 → P2
+- タスク表現:
+  - マイルストーン: `タスク名 :milestone, 2025-08-20, 0d`
+  - 期間タスク: `タスク名 :active, 2025-08-10, 5d`
+- ステータス装飾: `doing→active`, `done→done`, `blocked→crit`
+- ソート: 日付（`@due` or `@start`）昇順 → タスク名昇順の安定ソート
 
-## 実装メモ（Go）
-- 推奨: Go 1.22+。`bufio.Scanner` で読み取り、正規表現でタグ抽出。
-- 日付: `time.Parse("2006-01-02")`。タイムゾーンはローカル準拠、時間は扱わない。
-- テスト: サンプル `tasks.txt` に対するスナップショット比較（安定ソートを保証）。
+## Taskfile 統合（簡便呼び出し）
+`Taskfile.yml` から Cobra サブコマンドをラップする。
+
+```yaml
+version: '3'
+tasks:
+  gantt:
+    cmds: ["tp gantt --in tasks.txt --out - --title 'Roadmap'"]
+  validate:
+    cmds: ["tp validate --in tasks.txt"]
+  all:
+    deps: [validate, gantt]
+```
+
+## エラー方針
+- パース不能/日付不正/未知kindは警告ログ＋該当行スキップ。
+- `validate` は違反件数>0で終了コード1。`gantt` は致命的入出力時のみ非0終了。
+
+## 実装メモ
+- 構成: `cmd/tp/main.go`（root cmd）と `cmd/tp/cmd/gantt.go`, `validate.go`
+- 解析: `bufio.Scanner` + 正規表現。日付は `time.Parse("2006-01-02")`
+- ビルド: `go build -o tp ./cmd/tp`
+- テスト: スナップショット比較（同一入力で同一出力）
