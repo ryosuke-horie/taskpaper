@@ -24,8 +24,6 @@
 - ✅ `sort`:
   - 役割: @due日付順でタスクをソート
   - フラグ: `--in`(default `tasks.txt`), `--out`(default stdout)
-- ✅ `completion`:
-  - 役割: シェル補完生成
 - ☐ 予約（将来）: `dashboard`, `agenda`
 
 ## 入力ルール（抜粋）
@@ -75,7 +73,6 @@ tasks:
 - ✅ CI/CD（GitHub Actions）
 
 ### 未実装機能
-- ✅ `tp completion` コマンド
 - ☐ `tp dashboard` コマンド
 - ☐ `tp agenda` コマンド
 
