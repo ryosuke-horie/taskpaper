@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/r-horie/taskpaper/internal/testhelper"
 )
 
 func TestValidateCommand(t *testing.T) {
@@ -67,21 +69,33 @@ func TestValidateCommand(t *testing.T) {
 			if tt.wantErr {
 				// エラーケースの場合、出力を検証
 				if tt.wantFile != "" {
-					wantBytes, err := os.ReadFile(tt.wantFile)
-					if err != nil {
-						t.Fatalf("failed to read want file: %v", err)
-					}
-
 					got := buf.String()
-					want := string(wantBytes)
-
-					// 各エラー行を個別に検証（より厳密な検証）
-					wantLines := strings.Split(strings.TrimSpace(want), "\n")
-					for _, wantLine := range wantLines {
-						if !strings.Contains(got, wantLine) {
-							t.Errorf("expected error line not found:\nwant: %s\ngot:\n%s", wantLine, got)
+					// エラー出力から "Validation errors found:" で始まる部分を抽出
+					lines := strings.Split(got, "\n")
+					var errorLines []string
+					inErrors := false
+					for _, line := range lines {
+						if strings.HasPrefix(line, "Validation errors found:") {
+							inErrors = true
+							errorLines = append(errorLines, line)
+						} else if inErrors {
+							// Error: で始まる行が来たら終了（この行は含めない）
+							if strings.HasPrefix(line, "Error:") {
+								break
+							}
+							// 空行が2つ連続したら終了
+							if line == "" && len(errorLines) > 0 && errorLines[len(errorLines)-1] == "" {
+								break
+							}
+							errorLines = append(errorLines, line)
 						}
 					}
+					// 末尾の空行を削除
+					for len(errorLines) > 0 && errorLines[len(errorLines)-1] == "" {
+						errorLines = errorLines[:len(errorLines)-1]
+					}
+					extractedOutput := strings.Join(errorLines, "\n")
+					testhelper.CompareStringWithGolden(t, tt.wantFile, extractedOutput)
 				}
 			} else {
 				// 成功ケース

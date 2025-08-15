@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/google/go-cmp/cmp"
+	"github.com/r-horie/taskpaper/internal/testhelper"
 	"github.com/spf13/cobra"
 )
 
@@ -84,22 +84,10 @@ func TestGanttCommand(t *testing.T) {
 				t.Fatalf("command failed: %v", execErr)
 			}
 
-			// 期待値を読み込み
-			wantBytes, err := os.ReadFile(tt.wantFile)
-			if err != nil {
-				t.Fatalf("failed to read want file: %v", err)
-			}
-
-			got := buf.String()
-			want := string(wantBytes)
-
-			// 改行を正規化して比較
-			got = strings.TrimSpace(got)
-			want = strings.TrimSpace(want)
-
-			if diff := cmp.Diff(want, got); diff != "" {
-				t.Errorf("output mismatch (-want +got):\n%s", diff)
-			}
+			got := strings.TrimSpace(buf.String())
+			
+			// テストヘルパーを使用してゴールデンファイルと比較
+			testhelper.CompareStringWithGolden(t, tt.wantFile, got)
 		})
 	}
 }
