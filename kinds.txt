@@ -3,3 +3,4 @@ AI運用
 求人検索
 minor
 Sendgird
+task
