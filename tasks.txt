@@ -1,5 +1,4 @@
 P0:
-- tasks.txtのdueでの整理
 
 P1:
 - Slackチャンネル作成 @due(2025-08-18) @kind(AI運用)
@@ -36,8 +35,5 @@ Backlog:
 Done:
 - AI専任者の役割をタスク化 @due(2025-08-15) @kind(AI運用)
 - slack作成・ルール作成 @due(2025-08-15) @kind(AI運用)
-- taskpaper→Gantt構築 @due(2025-08-15) @kind(task)
-- taskpaper調整 @due(2025-08-15) @kind(task)
 - 【AI運用: Slack専用チャンネル開設と運用ポリシー周知】 Slack専用チャンネルの運用ポリシー作成（目的・投稿例・歓迎する内容・禁止事項） @status(done) @kind(AI運用)
 - 従業員数自動化の検証をProbeでIssueを追加 @status(done) @kind(task)
-
