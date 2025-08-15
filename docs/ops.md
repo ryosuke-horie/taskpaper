@@ -2,9 +2,9 @@
 
 ## 週次
 1. 金曜：`tasks.txt` を編集（P0<=5件に絞る／期限更新）
-2. `make dashboard` → `dashboard.md`（優先度別一覧＋ガント）生成
-3. `make agenda` → `agenda.md`（1on1用アジェンダ）生成
-4. 1on1後：`make apply`（Codexに更新指示→`tasks.txt`へ反映PR）
+2. 生成（ダッシュボード）：`docs/prompts.md` の「ダッシュボード生成」プロンプトを使用して `dashboard.md` を生成（Makefile がある場合は `make dashboard`）。
+3. 生成（アジェンダ）：`docs/prompts.md` の「アジェンダ生成」プロンプトを使用して `agenda.md` を生成（Makefile がある場合は `make agenda`）。
+4. 1on1後：`docs/prompts.md` の「会議後の反映」プロンプトで `tasks.txt` を更新（Makefile がある場合は `make apply`）。
 
 ## 生成物仕様
 - `dashboard.md`
@@ -14,8 +14,7 @@
   - Top P0（最大5）／期限超過／7日以内期限／Blocked の順
 
 ## CI（任意）
-- PR時：`make validate` を実行し、ルール違反なら失敗させる
-- `main` の更新時：`make dashboard` を実行し、成果物を Artifacts として添付
+- 将来: CLI（Go+Cobra, `tp validate`/`tp gantt`）を導入後に、PR時の `tp validate` 実行と、`main` 更新時の `tp gantt` 生成をArtifacts添付として設定
 
 ## 拡張ポリシー
 - @kind を増やす場合：PRで定義と利用例、影響範囲を記述
