@@ -20,12 +20,14 @@ func MainForTest() {
 
 func TestE2E(t *testing.T) {
 	testscript.Run(t, testscript.Params{
-		Dir:           "testdata",
-		WorkdirRoot:   t.TempDir(),
+		Dir:                 "testdata",
+		WorkdirRoot:         t.TempDir(),
 		RequireExplicitExec: true,
 		Cmds: map[string]func(ts *testscript.TestScript, neg bool, args []string){
 			"tp": func(ts *testscript.TestScript, neg bool, args []string) {
-				ts.Exec("tp", args...)
+				if err := ts.Exec("tp", args...); err != nil && !neg {
+					ts.Fatalf("tp command failed: %v", err)
+				}
 			},
 		},
 	})
