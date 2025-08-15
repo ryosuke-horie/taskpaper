@@ -3,7 +3,6 @@
 ## プロジェクト構成とモジュール
 - ルート: `agent.md`（企画・目的・要求仕様の起点）、`tasks.txt`（唯一のタスクリスト）、生成物 `dashboard.md` / `agenda.md`、`README.md`（運用概要）。
 - `docs/`: 運用手順（`ops.md`）、エージェント用プロンプト（`prompts.md`）、タスク形式と検証ルール（`rules.md`）。
-  - 備考: 現状ファイル名は `rulrs.md`。将来的に `rules.md` へリネーム予定として扱ってください。
 - `scripts/`: `validate.mjs`、`build-dashboard.mjs`、`build-agenda.mjs` を想定（現段階では未導入）。
 
 ## ビルド・テスト・開発コマンド
@@ -20,7 +19,7 @@
 ## テスト方針
 - 直近: `docs/prompts.md` の「バリデーションレポート」で `tasks.txt` を検証。違反例: `@due`/`@kind` 欠落、日付形式不正、セクション外のタスク行。
 - 将来: 自動検証は `scripts/validate.mjs` → `make validate` → CI に統合。
-- ルール変更時は `docs/rules.md`（現状 `rulrs.md`）を更新し、例も追加。ワークフロー変更は `docs/ops.md` を更新。
+- ルール変更時は `docs/rules.md` を更新し、例も追加。ワークフロー変更は `docs/ops.md` を更新。
 
 ## コミット・PRガイドライン
 - Conventional Commits を採用: `feat:`, `fix:`, `docs:`, `chore:`（scope任意）。例: `feat: agenda に blocked セクションを追加`。
