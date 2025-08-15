@@ -8,6 +8,8 @@ P1:
 - 【AI運用: Slack専用チャンネル開設と運用ポリシー周知】 devinのログインアカウント発行 @due(2025-08-18) @kind(AI運用)
 - 【AI運用: Slack投稿事例・Tips等のまとめ作成】 Slack投稿事例・Tips・評価の収集（情報が集まらない場合は翌週（9/1週）に繰り越し） @due(2025-08-25) @kind(AI運用)
 - 【AI運用: Slack投稿事例・Tips等のまとめ作成】 資料作成（情報が集まらない場合は翌週（9/1週）に繰り越し） @due(2025-08-25) @kind(AI運用)
+ - 【AI運用: Cloud Code/Action テンプレ作成】 Cloud Code/Action COREテンプレ作成 @due(2025-08-27) @kind(AI運用)
+ - 【AI運用: Cloud Code/Action テンプレ作成】 Cloud Code/Action CUSTテンプレ作成 @due(2025-08-27) @kind(AI運用)
 
 P2:
 - Agentic Codingのフロー図を作る @due(2025-09-30) @kind(AI運用)
@@ -30,12 +32,9 @@ Backlog:
 - coreフロントエンド単体テストについて @kind(minor)
  
 
- - 【AI運用: ナレッジ保存用Notion DB整備】 Notion初期データ投入（Slackや個人アウトプット先リンク） @kind(AI運用)
+- 【AI運用: ナレッジ保存用Notion DB整備】 Notion初期データ投入（Slackや個人アウトプット先リンク） @kind(AI運用)
 
-- 【AI運用: Cloud Code/Action テンプレ作成】 Cloud Code/Action COREテンプレ作成 @kind(AI運用)
-- 【AI運用: Cloud Code/Action テンプレ作成】 Cloud Code/Action CUSTテンプレ作成 @kind(AI運用)
-- 【AI運用: Cloud Code/Action テンプレ作成】 テンプレ初期テスト運用（小規模案件で試用） @kind(AI運用)
-- 【AI運用: Cloud Code/Action テンプレ作成】 フィードバック反映＆更新手順確立 @kind(AI運用)
+
 
 - 【AI運用: AIツール利用状況の可視化】 AIツール利用状況の計測要件整理（KPI項目・条件・深度） @kind(AI運用)
 - 【AI運用: AIツール利用状況の可視化】 計測方法の調査（既存ツール・API） @kind(AI運用)
