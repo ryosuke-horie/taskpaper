@@ -14,11 +14,12 @@
 ## コーディング規約・命名
 - Markdown: ATX見出し（`#`）、簡潔なセクション、約100桁で改行。ファイル名は小文字kebab-case（例: `ops.md`）。
 - タスク形式: `P0:`,`P1:`,`P2:`,`Backlog:` 配下に1行1タスク。必須タグは `@due(YYYY-MM-DD)` と `@kind(<kind>)`。任意: `@status(ready|doing|blocked|done)`, `@src(...)`, `@owner(...)`。
+ - タスク形式: `P0:`,`P1:`,`P2:`,`Backlog:` 配下に1行1タスク。必須タグは `@due(YYYY-MM-DD)` と `@kind(<kind>)`。任意: `@status(ready|doing|blocked|done)`, `@src(...)`, `@owner(...)`。`@kind` は `docs/kinds.md` の集合から選ぶ（正は `docs/kinds.txt`）。
 - 運用: `P0` は最大5件。完了は削除せず `@status(done)` を付けて `P2` 末尾へ移動。
 
 ## テスト方針
 - 直近: `docs/prompts.md` の「バリデーションレポート」で `tasks.txt` を検証。違反例: `@due`/`@kind` 欠落、日付形式不正、セクション外のタスク行。
-- 将来: 自動検証は `scripts/validate.mjs` → `make validate` → CI に統合。
+- 将来: 自動検証は `scripts/validate.mjs` → `make validate` → CI に統合（`@kind` は `docs/kinds.txt` に厳密一致）。
 - ルール変更時は `docs/rules.md` を更新し、例も追加。ワークフロー変更は `docs/ops.md` を更新。
 
 ## コミット・PRガイドライン

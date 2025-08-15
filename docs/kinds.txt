@@ -1,0 +1,7 @@
+major
+minor
+ai
+ops
+mgmt
+research
+misc
