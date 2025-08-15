@@ -4,6 +4,9 @@
 - プロダクトや日常タスクは `tasks.txt`（TaskPaper風）で管理します。
 
 ## 未完了
+- [ ] READMEにフロー図をMermaidで記述
+- [ ] READMEにコマンド一覧を記載
+- [ ] READMEにどんなプロジェクトか記載
 - [ ] dueで並びかえするスクリプトを実装
 - [ ] README/AGENTS 更新: TODO 管理方針と `kinds.txt` の役割を追記
 - [ ] `docs/rules.md` 拡充: 例・エッジケースの追加
