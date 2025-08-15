@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"strings"
 
+	"github.com/charmbracelet/bubbles/spinner"
 	"github.com/charmbracelet/bubbles/textarea"
 	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
@@ -17,6 +18,7 @@ import (
 type Model struct {
 	viewport      viewport.Model
 	textarea      textarea.Model
+	spinner       spinner.Model
 	watcher       *fsnotify.Watcher
 	err           error
 	tasksPath     string
@@ -44,6 +46,10 @@ func NewModel(tasksPath string) (*Model, error) {
 	vp := viewport.New(80, 20)
 	vp.SetContent(string(content))
 
+	s := spinner.New()
+	s.Spinner = spinner.Dot
+	s.Style = lipgloss.NewStyle().Foreground(lipgloss.Color("205"))
+
 	watcher, err := fsnotify.NewWatcher()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create file watcher: %w", err)
@@ -56,6 +62,7 @@ func NewModel(tasksPath string) (*Model, error) {
 	return &Model{
 		viewport:     vp,
 		textarea:     ta,
+		spinner:      s,
 		watcher:      watcher,
 		tasksPath:    tasksPath,
 		tasksContent: string(content),
@@ -77,15 +84,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.width = msg.Width
 		m.height = msg.Height
 
-		// Layout: viewport takes most space, textarea at bottom
-		viewportHeight := m.height - 6 // Leave space for textarea and status
-		if viewportHeight < 10 {
-			viewportHeight = 10
+		// Layout: viewport for tasks display, textarea at bottom
+		// Ensure viewport height is reasonable (not too tall)
+		viewportHeight := m.height - 8 // Leave space for textarea, status, and borders
+		if viewportHeight > 15 {
+			viewportHeight = 15 // Cap at 15 lines to ensure everything fits
+		}
+		if viewportHeight < 5 {
+			viewportHeight = 5 // Minimum height
 		}
 
-		m.viewport.Width = m.width
+		m.viewport.Width = m.width - 4
 		m.viewport.Height = viewportHeight
-		m.textarea.SetWidth(m.width - 2)
+		m.textarea.SetWidth(m.width - 4)
 
 	case tea.KeyMsg:
 		if m.processing {
@@ -106,7 +117,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 					if strings.HasPrefix(input, "/") {
 						cmds = append(cmds, m.handleSlashCommand(input))
 					} else {
+						m.processing = true
 						cmds = append(cmds, m.sendToClaude(input))
+						cmds = append(cmds, m.spinner.Tick)
 					}
 					m.textarea.Reset()
 				}
@@ -134,6 +147,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.statusMessage = "タスクを更新しました"
 		}
 
+	case spinner.TickMsg:
+		if m.processing {
+			var cmd tea.Cmd
+			m.spinner, cmd = m.spinner.Update(msg)
+			return m, cmd
+		}
+
 	case statusMsg:
 		m.statusMessage = string(msg)
 	}
@@ -158,12 +178,13 @@ func (m Model) View() string {
 	// Styles
 	borderStyle := lipgloss.NewStyle().
 		BorderStyle(lipgloss.NormalBorder()).
-		BorderForeground(lipgloss.Color("240"))
+		BorderForeground(lipgloss.Color("240")).
+		Padding(0, 1)
 
 	statusStyle := lipgloss.NewStyle().
 		Foreground(lipgloss.Color("241"))
 
-	// Tasks display
+	// Tasks display with viewport (scrollable if content is long)
 	tasksView := borderStyle.
 		Width(m.width - 2).
 		Height(m.viewport.Height + 2).
@@ -174,12 +195,12 @@ func (m Model) View() string {
 		Width(m.width - 2).
 		Render(m.textarea.View())
 
-	// Status bar
+	// Status bar with spinner
 	status := m.statusMessage
 	if m.processing {
-		status = "処理中..."
+		status = fmt.Sprintf("%s 処理中... Claudeがタスクを更新しています", m.spinner.View())
 	}
-	statusBar := statusStyle.Render(status)
+	statusBar := statusStyle.Width(m.width - 2).Render(status)
 
 	return fmt.Sprintf("%s\n%s\n%s", tasksView, inputView, statusBar)
 }
@@ -225,9 +246,6 @@ func (m *Model) handleSlashCommand(input string) tea.Cmd {
 }
 
 func (m *Model) sendToClaude(input string) tea.Cmd {
-	m.processing = true
-	m.statusMessage = "Claudeに送信中..."
-
 	return func() tea.Msg {
 		// Build the prompt for Claude
 		prompt := fmt.Sprintf(`以下のtasks.txtファイルを更新してください。
