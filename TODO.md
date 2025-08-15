@@ -16,19 +16,3 @@
 ### アーキテクチャ改善（将来課題）
 - [ ] ロジックを `pkg/parse|validate|gantt` に分離し、純関数化
 - [ ] 日付/ロケーションを注入可能にしてテストで固定
-
-## 完了済みタスク
-
-### 2025-08-15 実装完了
-- ✅ tp CLIツール実装（Go + Cobra）
-  - ganttサブコマンド: Mermaid Ganttチャート生成
-  - validateサブコマンド: TaskPaper形式の検証
-  - sortサブコマンド: @due日付順でタスクをソート
-  - パーサー実装: タスク解析、kinds.txt読み込み
-- ✅ テスト実装（PR #2）
-  - ユニットテスト: internal/parser全関数
-  - ゴールデンテスト: testdata/min, rep, invalid
-  - 結合テスト: gantt/validate/sortコマンド
-- ✅ CI導入: GitHub Actions claude-code-review.yml
-- ✅ 改善対応: グローバル変数、エラー検証、テストデータのメンテナンス性
-- ✅ Taskfile統合: sort/sort-previewタスク追加
