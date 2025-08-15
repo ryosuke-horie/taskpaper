@@ -4,7 +4,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/r-horie/taskpaper/internal/parser"
+	"github.com/r-horie/taskpaper/pkg/parse"
+	"github.com/r-horie/taskpaper/pkg/validate"
 	"github.com/spf13/cobra"
 )
 
@@ -23,28 +24,32 @@ func init() {
 }
 
 func runValidate(cmd *cobra.Command, args []string) error {
-	kinds, err := parser.LoadKinds("kinds.txt")
+	// Load kinds from file
+	kindsFile, err := os.Open("kinds.txt")
 	if err != nil {
-		return fmt.Errorf("failed to load kinds.txt: %w", err)
+		return fmt.Errorf("failed to open kinds.txt: %w", err)
+	}
+	defer kindsFile.Close()
+
+	kinds, err := parse.ParseKinds(kindsFile)
+	if err != nil {
+		return fmt.Errorf("failed to parse kinds: %w", err)
 	}
 
+	// Parse tasks from file
 	file, err := os.Open(validateInFile)
 	if err != nil {
 		return fmt.Errorf("failed to open input file: %w", err)
 	}
 	defer file.Close()
 
-	p := parser.NewParser(kinds)
-	tasks, err := p.ParseTasks(file)
+	tasks, err := parse.ParseTasks(file)
 	if err != nil {
 		return fmt.Errorf("failed to parse tasks: %w", err)
 	}
 
-	var allErrors []string
-	for _, task := range tasks {
-		errors := p.ValidateTask(task)
-		allErrors = append(allErrors, errors...)
-	}
+	// Validate tasks
+	allErrors := validate.ValidateTasksWithKinds(tasks, kinds)
 
 	if len(allErrors) > 0 {
 		cmd.Println("Validation errors found:")
