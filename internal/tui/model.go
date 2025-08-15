@@ -14,6 +14,17 @@ import (
 	"github.com/fsnotify/fsnotify"
 )
 
+// Layout constants
+const (
+	MinTextareaHeight = 3
+	MaxTextareaHeight = 5
+	MinViewportHeight = 5
+	MaxViewportHeight = 25
+	LayoutPadding     = 5
+	BorderPadding     = 2
+	WidthPadding      = 4
+)
+
 //nolint:govet // fieldalignment警告は意図的に無視
 type Model struct {
 	viewport        viewport.Model
@@ -37,11 +48,11 @@ func NewModel(tasksPath string) (*Model, error) {
 	}
 
 	ta := textarea.New()
-	ta.Placeholder = "タスクの更新内容を自然言語で入力... (Enter: 送信, /: コマンド)"
+	ta.Placeholder = "タスクの更新内容を自然言語で入力... (Enter: 送信, Shift+Enter: 改行, /: コマンド)"
 	ta.CharLimit = 500
 	ta.ShowLineNumbers = false
 	ta.SetWidth(80)
-	ta.SetHeight(1)
+	ta.SetHeight(MinTextareaHeight)
 	ta.Focus()
 
 	vp := viewport.New(80, 25)
@@ -78,6 +89,14 @@ func (m Model) Init() tea.Cmd {
 	)
 }
 
+// calculateOptimalLayout calculates the optimal heights for textarea and viewport
+func (m *Model) calculateOptimalLayout() (textareaHeight, viewportHeight int) {
+	lines := strings.Count(m.textarea.Value(), "\n") + 1
+	textareaHeight = max(MinTextareaHeight, min(MaxTextareaHeight, lines))
+	viewportHeight = max(MinViewportHeight, min(MaxViewportHeight, m.height-textareaHeight-LayoutPadding))
+	return
+}
+
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmds []tea.Cmd
 
@@ -86,19 +105,13 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.width = msg.Width
 		m.height = msg.Height
 
-		// Layout: viewport for tasks display (25 lines), textarea at bottom (1 line)
-		// Ensure viewport height is reasonable
-		viewportHeight := m.height - 6 // Leave space for textarea (1 line), status, and borders
-		if viewportHeight > 25 {
-			viewportHeight = 25 // Cap at 25 lines for better visibility
-		}
-		if viewportHeight < 5 {
-			viewportHeight = 5 // Minimum height
-		}
+		// Calculate optimal layout using common function
+		textareaHeight, viewportHeight := m.calculateOptimalLayout()
 
-		m.viewport.Width = m.width - 4
+		m.viewport.Width = m.width - WidthPadding
 		m.viewport.Height = viewportHeight
-		m.textarea.SetWidth(m.width - 4)
+		m.textarea.SetWidth(m.width - WidthPadding)
+		m.textarea.SetHeight(textareaHeight)
 
 	case tea.KeyMsg:
 		if m.processing {
@@ -111,8 +124,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.Quit
 
 		case tea.KeyEnter:
-			// Shift+Enter is handled by the textarea itself for newlines
-			// Regular Enter sends the message
+			// textarea component handles Shift+Enter internally for newlines
+			// Only plain Enter without Alt triggers submission
 			if !msg.Alt {
 				input := strings.TrimSpace(m.textarea.Value())
 				if input != "" {
@@ -166,6 +179,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	m.textarea, cmd = m.textarea.Update(msg)
 	cmds = append(cmds, cmd)
 
+	// Optimize: Only recalculate layout when height needs to change
+	lines := strings.Count(m.textarea.Value(), "\n") + 1
+	requiredHeight := max(MinTextareaHeight, min(MaxTextareaHeight, lines))
+	if m.textarea.Height() != requiredHeight {
+		textareaHeight, viewportHeight := m.calculateOptimalLayout()
+		m.textarea.SetHeight(textareaHeight)
+		m.viewport.Height = viewportHeight
+	}
+
 	// Check if we should show suggestions
 	currentValue := m.textarea.Value()
 	if strings.HasPrefix(currentValue, "/") && len(currentValue) >= 1 {
@@ -197,13 +219,15 @@ func (m Model) View() string {
 
 	// Tasks display with viewport (scrollable if content is long)
 	tasksView := borderStyle.
-		Width(m.width - 2).
-		Height(m.viewport.Height + 2).
+		Width(m.width - BorderPadding).
+		Height(m.viewport.Height + BorderPadding).
 		Render(m.viewport.View())
 
-	// Input area
+	// Input area with dynamic height
+	inputHeight := m.textarea.Height() + BorderPadding
 	inputView := borderStyle.
-		Width(m.width - 2).
+		Width(m.width - BorderPadding).
+		Height(inputHeight).
 		Render(m.textarea.View())
 
 	// Suggestions
@@ -212,7 +236,7 @@ func (m Model) View() string {
 		suggestionStyle := lipgloss.NewStyle().
 			Foreground(lipgloss.Color("243")).
 			Italic(true).
-			PaddingLeft(2)
+			PaddingLeft(BorderPadding)
 
 		currentInput := m.textarea.Value()
 		suggestions := m.getSlashCommandSuggestions(currentInput)
@@ -226,7 +250,7 @@ func (m Model) View() string {
 	if m.processing {
 		status = fmt.Sprintf("%s 処理中... Claudeがタスクを更新しています", m.spinner.View())
 	}
-	statusBar := statusStyle.Width(m.width - 2).Render(status)
+	statusBar := statusStyle.Width(m.width - BorderPadding).Render(status)
 
 	if suggestionsView != "" {
 		return fmt.Sprintf("%s\n%s\n%s\n%s", tasksView, inputView, suggestionsView, statusBar)
