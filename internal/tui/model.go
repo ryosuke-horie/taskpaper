@@ -16,17 +16,18 @@ import (
 
 //nolint:govet // fieldalignment警告は意図的に無視
 type Model struct {
-	viewport      viewport.Model
-	textarea      textarea.Model
-	spinner       spinner.Model
-	watcher       *fsnotify.Watcher
-	err           error
-	tasksPath     string
-	tasksContent  string
-	statusMessage string
-	width         int
-	height        int
-	processing    bool
+	viewport        viewport.Model
+	textarea        textarea.Model
+	spinner         spinner.Model
+	watcher         *fsnotify.Watcher
+	err             error
+	tasksPath       string
+	tasksContent    string
+	statusMessage   string
+	width           int
+	height          int
+	processing      bool
+	showSuggestions bool
 }
 
 func NewModel(tasksPath string) (*Model, error) {
@@ -60,12 +61,13 @@ func NewModel(tasksPath string) (*Model, error) {
 	}
 
 	return &Model{
-		viewport:     vp,
-		textarea:     ta,
-		spinner:      s,
-		watcher:      watcher,
-		tasksPath:    tasksPath,
-		tasksContent: string(content),
+		viewport:        vp,
+		textarea:        ta,
+		spinner:         s,
+		watcher:         watcher,
+		tasksPath:       tasksPath,
+		tasksContent:    string(content),
+		showSuggestions: false,
 	}, nil
 }
 
@@ -122,6 +124,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 						cmds = append(cmds, m.spinner.Tick)
 					}
 					m.textarea.Reset()
+					m.showSuggestions = false
 				}
 				return m, tea.Batch(cmds...)
 			}
@@ -163,6 +166,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	m.textarea, cmd = m.textarea.Update(msg)
 	cmds = append(cmds, cmd)
 
+	// Check if we should show suggestions
+	currentValue := m.textarea.Value()
+	if strings.HasPrefix(currentValue, "/") && len(currentValue) >= 1 {
+		m.showSuggestions = true
+	} else {
+		m.showSuggestions = false
+	}
+
 	// Update viewport
 	m.viewport, cmd = m.viewport.Update(msg)
 	cmds = append(cmds, cmd)
@@ -195,6 +206,21 @@ func (m Model) View() string {
 		Width(m.width - 2).
 		Render(m.textarea.View())
 
+	// Suggestions
+	suggestionsView := ""
+	if m.showSuggestions {
+		suggestionStyle := lipgloss.NewStyle().
+			Foreground(lipgloss.Color("243")).
+			Italic(true).
+			PaddingLeft(2)
+
+		currentInput := m.textarea.Value()
+		suggestions := m.getSlashCommandSuggestions(currentInput)
+		if len(suggestions) > 0 {
+			suggestionsView = suggestionStyle.Render(suggestions)
+		}
+	}
+
 	// Status bar with spinner
 	status := m.statusMessage
 	if m.processing {
@@ -202,6 +228,9 @@ func (m Model) View() string {
 	}
 	statusBar := statusStyle.Width(m.width - 2).Render(status)
 
+	if suggestionsView != "" {
+		return fmt.Sprintf("%s\n%s\n%s\n%s", tasksView, inputView, suggestionsView, statusBar)
+	}
 	return fmt.Sprintf("%s\n%s\n%s", tasksView, inputView, statusBar)
 }
 
@@ -243,6 +272,30 @@ func (m *Model) handleSlashCommand(input string) tea.Cmd {
 			return statusMsg(fmt.Sprintf("Unknown command: %s", input))
 		}
 	}
+}
+
+func (m *Model) getSlashCommandSuggestions(input string) string {
+	commands := []struct {
+		cmd  string
+		desc string
+	}{
+		{"/exit", "TUIモードを終了"},
+		{"/reset", "ファイルを再読み込み"},
+	}
+
+	var matches []string
+	lowerInput := strings.ToLower(input)
+
+	for _, c := range commands {
+		if strings.HasPrefix(c.cmd, lowerInput) {
+			matches = append(matches, fmt.Sprintf("%s - %s", c.cmd, c.desc))
+		}
+	}
+
+	if len(matches) > 0 {
+		return strings.Join(matches, "  |  ")
+	}
+	return ""
 }
 
 func (m *Model) sendToClaude(input string) tea.Cmd {

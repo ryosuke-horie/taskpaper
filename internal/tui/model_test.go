@@ -378,3 +378,72 @@ func TestKeyboardInput(t *testing.T) {
 		}
 	})
 }
+
+func TestSlashCommandSuggestions(t *testing.T) {
+	// Create a temporary test file
+	tmpDir := t.TempDir()
+	testFile := filepath.Join(tmpDir, "tasks.txt")
+	err := os.WriteFile(testFile, []byte("test"), 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	model, err := NewModel(testFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer model.watcher.Close()
+
+	//nolint:govet // fieldalignment warning is intentionally ignored for test readability
+	tests := []struct {
+		name            string
+		input           string
+		wantSuggestions bool
+		wantContains    []string
+	}{
+		{
+			name:            "slash only",
+			input:           "/",
+			wantSuggestions: true,
+			wantContains:    []string{"/exit", "/reset"},
+		},
+		{
+			name:            "partial /e",
+			input:           "/e",
+			wantSuggestions: true,
+			wantContains:    []string{"/exit"},
+		},
+		{
+			name:            "partial /r",
+			input:           "/r",
+			wantSuggestions: true,
+			wantContains:    []string{"/reset"},
+		},
+		{
+			name:            "no slash",
+			input:           "normal text",
+			wantSuggestions: false,
+			wantContains:    nil,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			suggestions := model.getSlashCommandSuggestions(tt.input)
+
+			if tt.wantSuggestions && suggestions == "" {
+				t.Error("expected suggestions but got none")
+			}
+
+			if !tt.wantSuggestions && suggestions != "" {
+				t.Errorf("expected no suggestions but got: %s", suggestions)
+			}
+
+			for _, want := range tt.wantContains {
+				if !strings.Contains(suggestions, want) {
+					t.Errorf("expected suggestions to contain %q, got: %s", want, suggestions)
+				}
+			}
+		})
+	}
+}
