@@ -9,7 +9,7 @@ tasks:
   gantt:
     desc: Generate Gantt chart from tasks.txt
     cmds:
-      - ./tp gantt --in tasks.txt --out - --title 'Roadmap'
+      - ./tp gantt --in tasks.txt --out gantt.md --title 'Roadmap'
 
   validate:
     desc: Validate tasks.txt format
