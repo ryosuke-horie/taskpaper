@@ -6,15 +6,15 @@ import (
 	timeprovider "github.com/r-horie/taskpaper/internal/time"
 )
 
-// ParseDate parses a date string in YYYY-MM-DD format
-func ParseDate(dateStr string) (time.Time, error) {
+// Date parses a date string in YYYY-MM-DD format
+func Date(dateStr string) (time.Time, error) {
 	return time.Parse("2006-01-02", dateStr)
 }
 
 // CalculateSpan calculates the number of days between two date strings
 func CalculateSpan(start, end string) int {
-	startDate, err1 := ParseDate(start)
-	endDate, err2 := ParseDate(end)
+	startDate, err1 := Date(start)
+	endDate, err2 := Date(end)
 	if err1 != nil || err2 != nil {
 		return 1
 	}
@@ -39,7 +39,7 @@ func NewDateChecker(provider timeprovider.Provider) *DateChecker {
 
 // IsOverdue checks if a due date has passed
 func (dc *DateChecker) IsOverdue(dueDate string) (bool, error) {
-	due, err := ParseDate(dueDate)
+	due, err := Date(dueDate)
 	if err != nil {
 		return false, err
 	}
@@ -53,7 +53,7 @@ func (dc *DateChecker) IsOverdue(dueDate string) (bool, error) {
 
 // IsDueToday checks if a task is due today
 func (dc *DateChecker) IsDueToday(dueDate string) (bool, error) {
-	due, err := ParseDate(dueDate)
+	due, err := Date(dueDate)
 	if err != nil {
 		return false, err
 	}
@@ -67,7 +67,7 @@ func (dc *DateChecker) IsDueToday(dueDate string) (bool, error) {
 
 // DaysUntilDue calculates the number of days until a due date
 func (dc *DateChecker) DaysUntilDue(dueDate string) (int, error) {
-	due, err := ParseDate(dueDate)
+	due, err := Date(dueDate)
 	if err != nil {
 		return 0, err
 	}

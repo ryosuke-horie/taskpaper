@@ -163,7 +163,6 @@ func TestGetTaskStatus(t *testing.T) {
 	}
 }
 
-
 func TestGenerate(t *testing.T) {
 	tasks := []parse.Task{
 		{Section: "P2", Name: "Task 3", Tags: map[string]string{"due": "2025-08-17"}},
