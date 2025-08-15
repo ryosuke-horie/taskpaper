@@ -1,5 +1,12 @@
 # プロジェクト TODO
 
+## メインタスク（dueソート機能の追加）
+- [x] 要件整理（Docs/requirement 追加）
+- [x] 仕様と使用法ドキュメント作成（docs/sort.md）
+- [x] `tp sort` 実装（P0–P2の@due昇順ソート）
+- [x] 結合テスト追加（testdata/sort, cmdテスト）
+- [x] README/ops 参照追加（必要に応じて）
+
 ## 未実装タスク
 
 ### テスト関連
@@ -21,10 +28,12 @@
 - ✅ tp CLIツール実装（Go + Cobra）
   - ganttサブコマンド: Mermaid Ganttチャート生成
   - validateサブコマンド: TaskPaper形式の検証
+  - sortサブコマンド: @due日付順でタスクをソート
   - パーサー実装: タスク解析、kinds.txt読み込み
 - ✅ テスト実装（PR #2）
   - ユニットテスト: internal/parser全関数
   - ゴールデンテスト: testdata/min, rep, invalid
-  - 結合テスト: gantt/validateコマンド
+  - 結合テスト: gantt/validate/sortコマンド
 - ✅ CI導入: GitHub Actions claude-code-review.yml
 - ✅ 改善対応: グローバル変数、エラー検証、テストデータのメンテナンス性
+- ✅ Taskfile統合: sort/sort-previewタスク追加

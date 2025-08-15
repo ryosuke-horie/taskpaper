@@ -1,0 +1,16 @@
+P0:
+- タスクB @due(2025-08-20) @kind(task)
+- タスクA @due(2025-08-18) @kind(task)
+- dueなしタスク @kind(task)
+
+P1:
+- アルファ @due(2025-08-25) @kind(task)
+- ベータ @due(2025-08-25) @kind(task)
+- ガンマ @due(2025-08-26) @kind(task)
+
+P2:
+- 長期タスク @due(2025-09-01) @kind(task)
+
+Backlog:
+- backlogは並べ替え対象外 @kind(task)
+

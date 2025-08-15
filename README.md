@@ -21,9 +21,12 @@
 3) 1on1後は変更点を `tasks.txt` に反映（完了は `@status(done)` 付与し P2 末尾）
 4) バリデーションは当面「バリデーションレポート」プロンプトを使用
 
-将来計画（Go 1.23 + Cobra）
-- サブコマンド `gantt`/`validate` を持つCLI（`tp`）で生成・検証を自動化
-- Taskfile/Makefile から `tp gantt` や `tp validate` をラップ
+CLIツール（Go 1.23 + Cobra）
+- サブコマンド `gantt`/`validate`/`sort` を持つCLI（`tp`）で生成・検証・ソートを実行
+  - `tp gantt`: Ganttチャート生成
+  - `tp validate`: タスク形式の検証
+  - `tp sort`: @due日付順でタスクをソート
+- Taskfile/Makefile から各コマンドをラップ可能
 
 ## ルールと約束
 - 形式: `docs/rules.md`、`@kind` 値は `kinds.txt` に厳密一致
