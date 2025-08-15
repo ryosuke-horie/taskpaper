@@ -1,3 +1,5 @@
+// Package testhelper provides utilities for golden file testing.
+// It supports updating golden files with the -update flag.
 package testhelper
 
 import (
@@ -48,4 +50,37 @@ func CompareWithGolden(t *testing.T, goldenPath string, actual []byte) {
 func CompareStringWithGolden(t *testing.T, goldenPath string, actual string) {
 	t.Helper()
 	CompareWithGolden(t, goldenPath, []byte(actual))
+}
+
+// ExtractValidationErrors extracts validation error messages from command output.
+// It looks for lines starting with "Validation errors found:" and returns
+// all error lines until it encounters an "Error:" line or double empty lines.
+func ExtractValidationErrors(output string) string {
+	lines := strings.Split(output, "\n")
+	var errorLines []string
+	inErrors := false
+
+	for _, line := range lines {
+		if strings.HasPrefix(line, "Validation errors found:") {
+			inErrors = true
+			errorLines = append(errorLines, line)
+		} else if inErrors {
+			// Stop at "Error:" line (don't include it)
+			if strings.HasPrefix(line, "Error:") {
+				break
+			}
+			// Stop at double empty lines
+			if line == "" && len(errorLines) > 0 && errorLines[len(errorLines)-1] == "" {
+				break
+			}
+			errorLines = append(errorLines, line)
+		}
+	}
+
+	// Remove trailing empty lines
+	for len(errorLines) > 0 && errorLines[len(errorLines)-1] == "" {
+		errorLines = errorLines[:len(errorLines)-1]
+	}
+
+	return strings.Join(errorLines, "\n")
 }

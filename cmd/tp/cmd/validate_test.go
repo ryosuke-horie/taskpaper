@@ -69,32 +69,8 @@ func TestValidateCommand(t *testing.T) {
 			if tt.wantErr {
 				// エラーケースの場合、出力を検証
 				if tt.wantFile != "" {
-					got := buf.String()
-					// エラー出力から "Validation errors found:" で始まる部分を抽出
-					lines := strings.Split(got, "\n")
-					var errorLines []string
-					inErrors := false
-					for _, line := range lines {
-						if strings.HasPrefix(line, "Validation errors found:") {
-							inErrors = true
-							errorLines = append(errorLines, line)
-						} else if inErrors {
-							// Error: で始まる行が来たら終了（この行は含めない）
-							if strings.HasPrefix(line, "Error:") {
-								break
-							}
-							// 空行が2つ連続したら終了
-							if line == "" && len(errorLines) > 0 && errorLines[len(errorLines)-1] == "" {
-								break
-							}
-							errorLines = append(errorLines, line)
-						}
-					}
-					// 末尾の空行を削除
-					for len(errorLines) > 0 && errorLines[len(errorLines)-1] == "" {
-						errorLines = errorLines[:len(errorLines)-1]
-					}
-					extractedOutput := strings.Join(errorLines, "\n")
+					// testhelperのExtractValidationErrors関数を使用してエラーメッセージを抽出
+					extractedOutput := testhelper.ExtractValidationErrors(buf.String())
 					testhelper.CompareStringWithGolden(t, tt.wantFile, extractedOutput)
 				}
 			} else {
