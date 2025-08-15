@@ -1,0 +1,45 @@
+env TZ=UTC
+
+# validate/違反ケース - 形式エラーの検出を確認
+cp invalid/kinds.txt kinds.txt
+! exec tp validate --in invalid/tasks.txt
+stderr 'Validation errors found:'
+stderr 'line 2: invalid @due date format'
+stderr 'line 3: invalid @kind value'
+stderr 'line 4: task must have either @due or @repeat'
+stderr 'line 7: missing required @kind tag'
+stderr 'line 8: invalid @kind value'
+stderr 'line 8: invalid @due date format'
+stderr 'validation failed with 6 errors'
+
+-- invalid/tasks.txt --
+P0:
+- 無効な日付形式 @due(2025/08/15) @kind(task)
+- 無効なkind値 @due(2025-08-20) @kind(invalid)
+- dueタグなし @kind(task)
+
+P1:
+- kindタグなし @due(2025-08-25)
+- 複数のエラー @due(2025-08-99) @kind(wrong)
+
+P2:
+- 正常なタスク @due(2025-08-30) @kind(doc)
+
+Backlog:
+
+Done:
+- 完了タスク @due(2025-08-10) @kind(task)
+
+-- invalid/kinds.txt --
+task
+doc
+
+-- invalid/want.txt --
+Validation errors found:
+  - line 2: invalid @due date format (expected YYYY-MM-DD): 2025/08/15
+  - line 3: invalid @kind value 'invalid'
+  - line 4: task must have either @due or @repeat
+  - line 7: missing required @kind tag
+  - line 8: invalid @kind value 'wrong'
+  - line 8: invalid @due date format (expected YYYY-MM-DD): 2025-08-99
+Error: validation failed with 6 errors

@@ -1,0 +1,16 @@
+P0:
+- 無効な日付形式 @due(2025/08/15) @kind(task)
+- 無効なkind値 @due(2025-08-20) @kind(invalid)
+- dueタグなし @kind(task)
+
+P1:
+- kindタグなし @due(2025-08-25)
+- 複数のエラー @due(2025-08-99) @kind(wrong)
+
+P2:
+- 正常なタスク @due(2025-08-30) @kind(doc)
+
+Backlog:
+
+Done:
+- 完了タスク @due(2025-08-10) @kind(task)

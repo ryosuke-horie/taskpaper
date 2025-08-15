@@ -1,4 +1,2 @@
 task
-dev
-mtg
 doc
