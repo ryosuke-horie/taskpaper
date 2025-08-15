@@ -22,9 +22,9 @@ var (
 	tagPattern     = regexp.MustCompile(`@(\w+)(?:\(([^)]*)\))?`)
 )
 
-// ParseTasks parses TaskPaper format input and returns tasks
+// Tasks parses TaskPaper format input and returns tasks
 // This is a pure function that doesn't rely on external state
-func ParseTasks(r io.Reader) ([]Task, error) {
+func Tasks(r io.Reader) ([]Task, error) {
 	var tasks []Task
 	var currentSection string
 	scanner := bufio.NewScanner(r)
@@ -74,9 +74,9 @@ func ParseTasks(r io.Reader) ([]Task, error) {
 	return tasks, nil
 }
 
-// ParseKinds parses kinds from reader
+// Kinds parses kinds from reader
 // This is a pure function that doesn't rely on file system
-func ParseKinds(r io.Reader) ([]string, error) {
+func Kinds(r io.Reader) ([]string, error) {
 	var kinds []string
 	scanner := bufio.NewScanner(r)
 	for scanner.Scan() {

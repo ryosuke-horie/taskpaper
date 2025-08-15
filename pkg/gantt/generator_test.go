@@ -145,14 +145,14 @@ func TestSanitizeTaskName(t *testing.T) {
 
 func TestGetTaskStatus(t *testing.T) {
 	tests := []struct {
-		task     parse.Task
 		expected string
+		task     parse.Task
 	}{
-		{parse.Task{Tags: map[string]string{"status": "doing"}}, "active"},
-		{parse.Task{Tags: map[string]string{"status": "done"}}, "done"},
-		{parse.Task{Tags: map[string]string{"status": "blocked"}}, "crit"},
-		{parse.Task{Tags: map[string]string{"status": "other"}}, ""},
-		{parse.Task{Tags: map[string]string{}}, ""},
+		{"active", parse.Task{Tags: map[string]string{"status": "doing"}}},
+		{"done", parse.Task{Tags: map[string]string{"status": "done"}}},
+		{"crit", parse.Task{Tags: map[string]string{"status": "blocked"}}},
+		{"", parse.Task{Tags: map[string]string{"status": "other"}}},
+		{"", parse.Task{Tags: map[string]string{}}},
 	}
 
 	for _, tt := range tests {

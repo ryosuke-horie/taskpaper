@@ -40,7 +40,7 @@ func runGantt(cmd *cobra.Command, args []string) error {
 	}
 	if kindsFile != nil {
 		defer kindsFile.Close()
-		_, err = parse.ParseKinds(kindsFile)
+		_, err = parse.Kinds(kindsFile)
 		if err != nil {
 			log.Printf("Warning: Could not parse kinds.txt: %v", err)
 		}
@@ -53,7 +53,7 @@ func runGantt(cmd *cobra.Command, args []string) error {
 	}
 	defer file.Close()
 
-	tasks, err := parse.ParseTasks(file)
+	tasks, err := parse.Tasks(file)
 	if err != nil {
 		return fmt.Errorf("failed to parse tasks: %w", err)
 	}
@@ -75,4 +75,3 @@ func runGantt(cmd *cobra.Command, args []string) error {
 
 	return nil
 }
-

@@ -31,7 +31,7 @@ func runValidate(cmd *cobra.Command, args []string) error {
 	}
 	defer kindsFile.Close()
 
-	kinds, err := parse.ParseKinds(kindsFile)
+	kinds, err := parse.Kinds(kindsFile)
 	if err != nil {
 		return fmt.Errorf("failed to parse kinds: %w", err)
 	}
@@ -43,13 +43,13 @@ func runValidate(cmd *cobra.Command, args []string) error {
 	}
 	defer file.Close()
 
-	tasks, err := parse.ParseTasks(file)
+	tasks, err := parse.Tasks(file)
 	if err != nil {
 		return fmt.Errorf("failed to parse tasks: %w", err)
 	}
 
 	// Validate tasks
-	allErrors := validate.ValidateTasksWithKinds(tasks, kinds)
+	allErrors := validate.TasksWithKinds(tasks, kinds)
 
 	if len(allErrors) > 0 {
 		cmd.Println("Validation errors found:")

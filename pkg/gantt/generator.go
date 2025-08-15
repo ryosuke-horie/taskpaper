@@ -44,7 +44,7 @@ func FilterTasks(tasks []parse.Task) []parse.Task {
 func SortTasks(tasks []parse.Task) []parse.Task {
 	sorted := make([]parse.Task, len(tasks))
 	copy(sorted, tasks)
-	
+
 	sort.Slice(sorted, func(i, j int) bool {
 		sectionOrder := map[string]int{"P0": 0, "P1": 1, "P2": 2}
 		if sectionOrder[sorted[i].Section] != sectionOrder[sorted[j].Section] {

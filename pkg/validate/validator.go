@@ -76,9 +76,9 @@ func (v *Validator) ValidateTasks(tasks []parse.Task) []string {
 	return allErrors
 }
 
-// ValidateTasksWithKinds validates tasks with given kinds
+// TasksWithKinds validates tasks with given kinds
 // This is a pure function that combines parsing and validation
-func ValidateTasksWithKinds(tasks []parse.Task, validKinds []string) []string {
+func TasksWithKinds(tasks []parse.Task, validKinds []string) []string {
 	validator := NewValidator(validKinds)
 	return validator.ValidateTasks(tasks)
 }

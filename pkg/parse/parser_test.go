@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestParseTasks(t *testing.T) {
+func TestTasks(t *testing.T) {
 	input := `P0:
 - Task 1 @due(2025-08-15) @kind(task)
 - Task 2 @due(2025-08-16) @kind(bug) @status(doing)
@@ -20,9 +20,9 @@ Done:
 - Completed task @due(2025-08-10) @kind(task) @status(done)`
 
 	reader := strings.NewReader(input)
-	tasks, err := ParseTasks(reader)
+	tasks, err := Tasks(reader)
 	if err != nil {
-		t.Fatalf("ParseTasks failed: %v", err)
+		t.Fatalf("Tasks failed: %v", err)
 	}
 
 	expectedCount := 5
@@ -55,7 +55,7 @@ Done:
 	}
 }
 
-func TestParseKinds(t *testing.T) {
+func TestKinds(t *testing.T) {
 	input := `# Kinds definition
 task
 bug
@@ -65,9 +65,9 @@ routine
 refactor`
 
 	reader := strings.NewReader(input)
-	kinds, err := ParseKinds(reader)
+	kinds, err := Kinds(reader)
 	if err != nil {
-		t.Fatalf("ParseKinds failed: %v", err)
+		t.Fatalf("Kinds failed: %v", err)
 	}
 
 	expected := []string{"task", "bug", "feature", "routine", "refactor"}
@@ -84,21 +84,21 @@ refactor`
 
 func TestParseEmptyInput(t *testing.T) {
 	reader := strings.NewReader("")
-	tasks, err := ParseTasks(reader)
+	tasks, err := Tasks(reader)
 	if err != nil {
-		t.Fatalf("ParseTasks failed: %v", err)
+		t.Fatalf("Tasks failed: %v", err)
 	}
 	if len(tasks) != 0 {
 		t.Errorf("Expected 0 tasks for empty input, got %d", len(tasks))
 	}
 }
 
-func TestParseTasksWithoutSection(t *testing.T) {
+func TestTasksWithoutSection(t *testing.T) {
 	input := `- Task without section @due(2025-08-15) @kind(task)`
 	reader := strings.NewReader(input)
-	tasks, err := ParseTasks(reader)
+	tasks, err := Tasks(reader)
 	if err != nil {
-		t.Fatalf("ParseTasks failed: %v", err)
+		t.Fatalf("Tasks failed: %v", err)
 	}
 	if len(tasks) != 0 {
 		t.Errorf("Expected 0 tasks (no section), got %d", len(tasks))

@@ -199,7 +199,7 @@ func TestValidateTasks(t *testing.T) {
 	}
 }
 
-func TestValidateTasksWithKinds(t *testing.T) {
+func TestTasksWithKinds(t *testing.T) {
 	tasks := []parse.Task{
 		{
 			Section: "P0",
@@ -213,7 +213,7 @@ func TestValidateTasksWithKinds(t *testing.T) {
 	}
 
 	validKinds := []string{"task", "bug"}
-	errors := ValidateTasksWithKinds(tasks, validKinds)
+	errors := TasksWithKinds(tasks, validKinds)
 
 	if len(errors) != 0 {
 		t.Errorf("Expected no errors, got %d: %v", len(errors), errors)
@@ -221,7 +221,7 @@ func TestValidateTasksWithKinds(t *testing.T) {
 
 	// Test with invalid kind
 	invalidKinds := []string{"bug"}
-	errors = ValidateTasksWithKinds(tasks, invalidKinds)
+	errors = TasksWithKinds(tasks, invalidKinds)
 
 	if len(errors) != 1 {
 		t.Errorf("Expected 1 error, got %d: %v", len(errors), errors)

@@ -34,13 +34,13 @@ func runSort(cmd *cobra.Command, args []string) error {
 	}
 	defer file.Close()
 
-	tasks, err := parse.ParseTasks(file)
+	tasks, err := parse.Tasks(file)
 	if err != nil {
 		return fmt.Errorf("failed to parse tasks: %w", err)
 	}
 
 	// Sort tasks within sections
-	sortedBySection := sortpkg.SortWithinSections(tasks)
+	sortedBySection := sortpkg.WithinSections(tasks)
 
 	// Format output
 	formatted := sortpkg.FormatTaskPaper(sortedBySection, sortpkg.DefaultSectionOrder())
@@ -60,4 +60,3 @@ func runSort(cmd *cobra.Command, args []string) error {
 
 	return nil
 }
-

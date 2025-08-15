@@ -8,12 +8,12 @@ import (
 	"github.com/r-horie/taskpaper/pkg/parse"
 )
 
-// SortByDueDate sorts tasks by their due date within each section
+// ByDueDate sorts tasks by their due date within each section
 // This is a pure function that doesn't modify the input
-func SortByDueDate(tasks []parse.Task) []parse.Task {
+func ByDueDate(tasks []parse.Task) []parse.Task {
 	sorted := make([]parse.Task, len(tasks))
 	copy(sorted, tasks)
-	
+
 	sort.Slice(sorted, func(i, j int) bool {
 		dueI, hasI := sorted[i].Tags["due"]
 		dueJ, hasJ := sorted[j].Tags["due"]
@@ -50,7 +50,7 @@ func SortByDueDate(tasks []parse.Task) []parse.Task {
 		}
 		return dateI.Before(dateJ)
 	})
-	
+
 	return sorted
 }
 
@@ -64,12 +64,12 @@ func GroupBySection(tasks []parse.Task) map[string][]parse.Task {
 	return grouped
 }
 
-// SortWithinSections sorts tasks within each section by due date
+// WithinSections sorts tasks within each section by due date
 // This is a pure function that doesn't modify the input
-func SortWithinSections(tasks []parse.Task) map[string][]parse.Task {
+func WithinSections(tasks []parse.Task) map[string][]parse.Task {
 	grouped := GroupBySection(tasks)
 	for section, sectionTasks := range grouped {
-		grouped[section] = SortByDueDate(sectionTasks)
+		grouped[section] = ByDueDate(sectionTasks)
 	}
 	return grouped
 }
@@ -78,7 +78,7 @@ func SortWithinSections(tasks []parse.Task) map[string][]parse.Task {
 // This is a pure function that generates formatted output
 func FormatTaskPaper(tasksBySection map[string][]parse.Task, sectionOrder []string) string {
 	var output strings.Builder
-	
+
 	for _, section := range sectionOrder {
 		if tasks, exists := tasksBySection[section]; exists && len(tasks) > 0 {
 			output.WriteString(section + ":\n")
@@ -88,7 +88,7 @@ func FormatTaskPaper(tasksBySection map[string][]parse.Task, sectionOrder []stri
 			output.WriteString("\n")
 		}
 	}
-	
+
 	return output.String()
 }
 

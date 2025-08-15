@@ -7,16 +7,16 @@ import (
 	"github.com/r-horie/taskpaper/pkg/parse"
 )
 
-func TestSortByDueDate(t *testing.T) {
+func TestByDueDate(t *testing.T) {
 	tasks := []parse.Task{
 		{Name: "Task C", Tags: map[string]string{"due": "2025-08-17"}},
 		{Name: "Task A", Tags: map[string]string{"due": "2025-08-15"}},
 		{Name: "Task B", Tags: map[string]string{"due": "2025-08-16"}},
-		{Name: "Task D", Tags: map[string]string{}}, // No due date
+		{Name: "Task D", Tags: map[string]string{}},                    // No due date
 		{Name: "Task E", Tags: map[string]string{"due": "2025-08-15"}}, // Same date as Task A
 	}
 
-	sorted := SortByDueDate(tasks)
+	sorted := ByDueDate(tasks)
 
 	// Check order
 	expected := []string{"Task A", "Task E", "Task B", "Task C", "Task D"}
@@ -54,7 +54,7 @@ func TestGroupBySection(t *testing.T) {
 	}
 }
 
-func TestSortWithinSections(t *testing.T) {
+func TestWithinSections(t *testing.T) {
 	tasks := []parse.Task{
 		{Section: "P0", Name: "Task B", Tags: map[string]string{"due": "2025-08-16"}},
 		{Section: "P0", Name: "Task A", Tags: map[string]string{"due": "2025-08-15"}},
@@ -62,7 +62,7 @@ func TestSortWithinSections(t *testing.T) {
 		{Section: "P1", Name: "Task C", Tags: map[string]string{"due": "2025-08-17"}},
 	}
 
-	sorted := SortWithinSections(tasks)
+	sorted := WithinSections(tasks)
 
 	// Check P0 section is sorted
 	if sorted["P0"][0].Name != "Task A" {
@@ -136,11 +136,11 @@ func TestFormatTaskPaper(t *testing.T) {
 func TestDefaultSectionOrder(t *testing.T) {
 	order := DefaultSectionOrder()
 	expected := []string{"P0", "P1", "P2", "Backlog", "Done"}
-	
+
 	if len(order) != len(expected) {
 		t.Errorf("Expected %d sections, got %d", len(expected), len(order))
 	}
-	
+
 	for i, section := range expected {
 		if order[i] != section {
 			t.Errorf("Expected section %q at position %d, got %q", section, i, order[i])
@@ -155,7 +155,7 @@ func TestSortWithInvalidDates(t *testing.T) {
 		{Name: "Task C", Tags: map[string]string{"due": "2025-08-16"}},
 	}
 
-	sorted := SortByDueDate(tasks)
+	sorted := ByDueDate(tasks)
 
 	// Task with invalid date should come after valid dates
 	if sorted[0].Name != "Task A" {
