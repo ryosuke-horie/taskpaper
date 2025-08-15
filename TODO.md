@@ -1,7 +1,22 @@
 # プロジェクト TODO
 
+## リファイメント
+### D2Eテスト要件（基本動作・ファイルI/O）
+- 目的: `tp` の基本機能（`gantt`/`validate`）について、正の経路のみを薄く検証し、入出力が期待通りかを確認する。
+- 対象: `tp gantt`（Mermaid生成）/ `tp validate`（形式検証）。イレギュラーケースは対象外。
+- 前提: `testscript` を用いて一時ワークスペース上で検証。`TZ=UTC` を固定し再現性を担保。
+- 入力: `tasks.txt` と `kinds.txt` はテストケースごとに `testdata/**` から配置。
+- 出力: `gantt` はファイル出力（`--out out.mmd`）をゴールデン（`want.mmd`）と比較。`validate` は終了コードと標準出力の文言/整形を確認。
+- 試験項目（最小）:
+  - gantt/最小: `testdata/min/{tasks.txt,kinds.txt}` → `tp gantt --title Test --out out.mmd` → `out.mmd` が `want.mmd` と一致（0終了）。
+  - validate/正常: `testdata/rep/{tasks.txt,kinds.txt}` → `tp validate` が 0 終了し、成功メッセージ（件数含む）を出力。
+  - validate/違反: `testdata/invalid/{tasks.txt,kinds.txt}` → 非0終了し、エラー一覧が `want.txt` と一致。
+
 ## メインタスク
-- [ ] E2Eテスト: `testscript` で `tp gantt/validate` のファイルI/Oを検証
+- [ ] `testscript` の雛形追加（`cmd/tp`配下にスクリプト/テスト）
+- [ ] gantt/最小ケースのD2E（`out.mmd` vs `want.mmd`）
+- [ ] validate/正常系のD2E（0終了＋成功文言）
+- [ ] validate/違反ケースのD2E（非0終了＋`want.txt`一致）
 
 ## 未実装タスク
 
