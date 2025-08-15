@@ -180,9 +180,4 @@ task --list
 
 - [タスク記述ルール](docs/rules.md)
 - [週次運用ガイド](docs/ops.md)
-- [コントリビュータガイド](AGENTS.md)
 - [CLI実装要件](docs/requirement/Gantt生成スクリプト.md)
-
-## ライセンス
-
-MIT
