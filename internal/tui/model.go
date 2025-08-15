@@ -173,7 +173,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	m.textarea, cmd = m.textarea.Update(msg)
 	cmds = append(cmds, cmd)
-	
+
 	// Adjust textarea height based on content
 	textareaLines := strings.Count(m.textarea.Value(), "\n") + 1
 	if textareaLines > 5 {
