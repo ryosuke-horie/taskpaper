@@ -1,0 +1,254 @@
+package tui
+
+import (
+	"fmt"
+	"os"
+	"os/exec"
+	"strings"
+
+	"github.com/charmbracelet/bubbles/textarea"
+	"github.com/charmbracelet/bubbles/viewport"
+	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
+	"github.com/fsnotify/fsnotify"
+)
+
+type Model struct {
+	tasksPath     string
+	tasksContent  string
+	viewport      viewport.Model
+	textarea      textarea.Model
+	watcher       *fsnotify.Watcher
+	err           error
+	width         int
+	height        int
+	statusMessage string
+	processing    bool
+}
+
+func NewModel(tasksPath string) (*Model, error) {
+	content, err := os.ReadFile(tasksPath)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read tasks.txt: %w", err)
+	}
+
+	ta := textarea.New()
+	ta.Placeholder = "タスクの更新内容を自然言語で入力... (Enter: 送信, Shift+Enter: 改行, /: コマンド)"
+	ta.CharLimit = 500
+	ta.ShowLineNumbers = false
+	ta.SetWidth(80)
+	ta.SetHeight(3)
+	ta.Focus()
+
+	vp := viewport.New(80, 20)
+	vp.SetContent(string(content))
+
+	watcher, err := fsnotify.NewWatcher()
+	if err != nil {
+		return nil, fmt.Errorf("failed to create file watcher: %w", err)
+	}
+
+	if err := watcher.Add(tasksPath); err != nil {
+		return nil, fmt.Errorf("failed to watch tasks.txt: %w", err)
+	}
+
+	return &Model{
+		tasksPath:    tasksPath,
+		tasksContent: string(content),
+		viewport:     vp,
+		textarea:     ta,
+		watcher:      watcher,
+	}, nil
+}
+
+func (m Model) Init() tea.Cmd {
+	return tea.Batch(
+		textarea.Blink,
+		m.watchFile(),
+	)
+}
+
+func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	var cmds []tea.Cmd
+
+	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.width = msg.Width
+		m.height = msg.Height
+
+		// Layout: viewport takes most space, textarea at bottom
+		viewportHeight := m.height - 6 // Leave space for textarea and status
+		if viewportHeight < 10 {
+			viewportHeight = 10
+		}
+
+		m.viewport.Width = m.width
+		m.viewport.Height = viewportHeight
+		m.textarea.SetWidth(m.width - 2)
+
+	case tea.KeyMsg:
+		if m.processing {
+			return m, nil
+		}
+
+		switch msg.Type {
+		case tea.KeyCtrlC, tea.KeyEsc:
+			m.watcher.Close()
+			return m, tea.Quit
+
+		case tea.KeyEnter:
+			// Shift+Enter is handled by the textarea itself for newlines
+			// Regular Enter sends the message
+			if !msg.Alt {
+				input := strings.TrimSpace(m.textarea.Value())
+				if input != "" {
+					if strings.HasPrefix(input, "/") {
+						cmds = append(cmds, m.handleSlashCommand(input))
+					} else {
+						cmds = append(cmds, m.sendToClaude(input))
+					}
+					m.textarea.Reset()
+				}
+				return m, tea.Batch(cmds...)
+			}
+		}
+
+	case fileChangedMsg:
+		content, err := os.ReadFile(m.tasksPath)
+		if err != nil {
+			m.err = err
+			m.statusMessage = fmt.Sprintf("Error reading file: %v", err)
+		} else {
+			m.tasksContent = string(content)
+			m.viewport.SetContent(m.tasksContent)
+			m.statusMessage = "ファイルが更新されました"
+		}
+		return m, m.watchFile()
+
+	case claudeResponseMsg:
+		m.processing = false
+		if msg.err != nil {
+			m.statusMessage = fmt.Sprintf("Error: %v", msg.err)
+		} else {
+			m.statusMessage = "タスクを更新しました"
+		}
+
+	case statusMsg:
+		m.statusMessage = string(msg)
+	}
+
+	// Update textarea
+	var cmd tea.Cmd
+	m.textarea, cmd = m.textarea.Update(msg)
+	cmds = append(cmds, cmd)
+
+	// Update viewport
+	m.viewport, cmd = m.viewport.Update(msg)
+	cmds = append(cmds, cmd)
+
+	return m, tea.Batch(cmds...)
+}
+
+func (m Model) View() string {
+	if m.width == 0 || m.height == 0 {
+		return "Initializing..."
+	}
+
+	// Styles
+	borderStyle := lipgloss.NewStyle().
+		BorderStyle(lipgloss.NormalBorder()).
+		BorderForeground(lipgloss.Color("240"))
+
+	statusStyle := lipgloss.NewStyle().
+		Foreground(lipgloss.Color("241"))
+
+	// Tasks display
+	tasksView := borderStyle.
+		Width(m.width - 2).
+		Height(m.viewport.Height + 2).
+		Render(m.viewport.View())
+
+	// Input area
+	inputView := borderStyle.
+		Width(m.width - 2).
+		Render(m.textarea.View())
+
+	// Status bar
+	status := m.statusMessage
+	if m.processing {
+		status = "処理中..."
+	}
+	statusBar := statusStyle.Render(status)
+
+	return fmt.Sprintf("%s\n%s\n%s", tasksView, inputView, statusBar)
+}
+
+type fileChangedMsg struct{}
+type claudeResponseMsg struct{ err error }
+type statusMsg string
+
+func (m Model) watchFile() tea.Cmd {
+	return func() tea.Msg {
+		select {
+		case event := <-m.watcher.Events:
+			if event.Op&fsnotify.Write == fsnotify.Write {
+				return fileChangedMsg{}
+			}
+		case err := <-m.watcher.Errors:
+			return statusMsg(fmt.Sprintf("Watch error: %v", err))
+		}
+		return nil
+	}
+}
+
+func (m *Model) handleSlashCommand(input string) tea.Cmd {
+	switch strings.ToLower(input) {
+	case "/exit":
+		m.watcher.Close()
+		return tea.Quit
+	case "/reset":
+		return func() tea.Msg {
+			content, err := os.ReadFile(m.tasksPath)
+			if err != nil {
+				return statusMsg(fmt.Sprintf("Error reloading: %v", err))
+			}
+			m.tasksContent = string(content)
+			m.viewport.SetContent(m.tasksContent)
+			return statusMsg("ファイルを再読み込みしました")
+		}
+	default:
+		return func() tea.Msg {
+			return statusMsg(fmt.Sprintf("Unknown command: %s", input))
+		}
+	}
+}
+
+func (m *Model) sendToClaude(input string) tea.Cmd {
+	m.processing = true
+	m.statusMessage = "Claudeに送信中..."
+
+	return func() tea.Msg {
+		// Build the prompt for Claude
+		prompt := fmt.Sprintf(`以下のtasks.txtファイルを更新してください。
+ユーザーからの指示: %s
+
+現在のtasks.txt:
+%s
+
+更新後のtasks.txt全体を出力してください。説明は不要です。`, input, m.tasksContent)
+
+		// Execute claude command
+		cmd := exec.Command("claude", "-p", prompt)
+		output, err := cmd.Output()
+		if err != nil {
+			return claudeResponseMsg{err: fmt.Errorf("claude command failed: %w", err)}
+		}
+
+		// Write the response to tasks.txt
+		if err := os.WriteFile(m.tasksPath, output, 0644); err != nil {
+			return claudeResponseMsg{err: fmt.Errorf("failed to write tasks.txt: %w", err)}
+		}
+
+		return claudeResponseMsg{err: nil}
+	}
+}
