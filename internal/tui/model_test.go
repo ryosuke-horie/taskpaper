@@ -447,3 +447,128 @@ func TestSlashCommandSuggestions(t *testing.T) {
 		})
 	}
 }
+
+func TestMultilineInput(t *testing.T) {
+	// Create a temporary test file
+	tmpDir := t.TempDir()
+	testFile := filepath.Join(tmpDir, "tasks.txt")
+	err := os.WriteFile(testFile, []byte("test"), 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	model, err := NewModel(testFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer model.watcher.Close()
+
+	t.Run("initial textarea height", func(t *testing.T) {
+		// Initial height should be 3
+		if model.textarea.Height() != 3 {
+			t.Errorf("expected initial textarea height to be 3, got %d", model.textarea.Height())
+		}
+	})
+
+	t.Run("textarea placeholder includes Shift+Enter hint", func(t *testing.T) {
+		placeholder := model.textarea.Placeholder
+		if !strings.Contains(placeholder, "Shift+Enter") {
+			t.Errorf("expected placeholder to mention Shift+Enter, got: %s", placeholder)
+		}
+	})
+
+	t.Run("textarea handles multiline internally", func(t *testing.T) {
+		// Set some multiline text in textarea
+		multilineText := "Line 1\nLine 2\nLine 3"
+		model.textarea.SetValue(multilineText)
+		
+		// Check that textarea can hold multiline content
+		if model.textarea.Value() != multilineText {
+			t.Errorf("expected textarea to hold multiline text, got: %s", model.textarea.Value())
+		}
+		
+		// textarea component handles Shift+Enter internally
+		// We just verify it can store multiline content
+	})
+
+	t.Run("regular Enter triggers submit", func(t *testing.T) {
+		model.textarea.SetValue("test command")
+		model.processing = false
+		
+		// Simulate regular Enter keypress
+		msg := tea.KeyMsg{
+			Type: tea.KeyEnter,
+		}
+		
+		updatedModel, _ := model.Update(msg)
+		m := updatedModel.(Model)
+		
+		// Should have processing flag set
+		if !m.processing {
+			t.Error("expected regular Enter to trigger submission")
+		}
+		
+		// Textarea should be reset
+		if m.textarea.Value() != "" {
+			t.Errorf("expected textarea to be reset after submission, got: %s", m.textarea.Value())
+		}
+	})
+
+	t.Run("dynamic height adjustment", func(t *testing.T) {
+		model.width = 80
+		model.height = 30
+		
+		// Test height increases with newlines
+		tests := []struct {
+			name       string
+			input      string
+			wantHeight int
+		}{
+			{
+				name:       "single line",
+				input:      "single line text",
+				wantHeight: 3, // Minimum height
+			},
+			{
+				name:       "two lines",
+				input:      "line 1\nline 2",
+				wantHeight: 3, // Still minimum
+			},
+			{
+				name:       "three lines",
+				input:      "line 1\nline 2\nline 3",
+				wantHeight: 3, // At minimum
+			},
+			{
+				name:       "four lines",
+				input:      "line 1\nline 2\nline 3\nline 4",
+				wantHeight: 4,
+			},
+			{
+				name:       "five lines",
+				input:      "line 1\nline 2\nline 3\nline 4\nline 5",
+				wantHeight: 5,
+			},
+			{
+				name:       "six lines (should cap at 5)",
+				input:      "line 1\nline 2\nline 3\nline 4\nline 5\nline 6",
+				wantHeight: 5, // Capped at 5
+			},
+		}
+		
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				model.textarea.SetValue(tt.input)
+				
+				// Trigger update to recalculate height
+				updatedModel, _ := model.Update(tea.KeyMsg{Type: tea.KeyUp})
+				m := updatedModel.(Model)
+				
+				if m.textarea.Height() != tt.wantHeight {
+					t.Errorf("expected textarea height %d for %s, got %d", 
+						tt.wantHeight, tt.name, m.textarea.Height())
+				}
+			})
+		}
+	})
+}

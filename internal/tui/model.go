@@ -37,11 +37,11 @@ func NewModel(tasksPath string) (*Model, error) {
 	}
 
 	ta := textarea.New()
-	ta.Placeholder = "タスクの更新内容を自然言語で入力... (Enter: 送信, /: コマンド)"
+	ta.Placeholder = "タスクの更新内容を自然言語で入力... (Enter: 送信, Shift+Enter: 改行, /: コマンド)"
 	ta.CharLimit = 500
 	ta.ShowLineNumbers = false
 	ta.SetWidth(80)
-	ta.SetHeight(1)
+	ta.SetHeight(3) // 初期高さを3行に
 	ta.Focus()
 
 	vp := viewport.New(80, 25)
@@ -86,9 +86,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.width = msg.Width
 		m.height = msg.Height
 
-		// Layout: viewport for tasks display (25 lines), textarea at bottom (1 line)
-		// Ensure viewport height is reasonable
-		viewportHeight := m.height - 6 // Leave space for textarea (1 line), status, and borders
+		// Layout: viewport for tasks display, dynamic textarea at bottom
+		// Calculate available space for viewport
+		textareaLines := strings.Count(m.textarea.Value(), "\n") + 1
+		if textareaLines > 5 {
+			textareaLines = 5 // Cap at 5 lines
+		}
+		if textareaLines < 3 {
+			textareaLines = 3 // Minimum 3 lines
+		}
+		viewportHeight := m.height - textareaLines - 5 // Leave space for textarea, status, and borders
 		if viewportHeight > 25 {
 			viewportHeight = 25 // Cap at 25 lines for better visibility
 		}
@@ -99,6 +106,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.viewport.Width = m.width - 4
 		m.viewport.Height = viewportHeight
 		m.textarea.SetWidth(m.width - 4)
+		m.textarea.SetHeight(textareaLines)
 
 	case tea.KeyMsg:
 		if m.processing {
@@ -111,8 +119,8 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.Quit
 
 		case tea.KeyEnter:
-			// Shift+Enter is handled by the textarea itself for newlines
-			// Regular Enter sends the message
+			// textarea component handles Shift+Enter internally for newlines
+			// Only plain Enter without Alt triggers submission
 			if !msg.Alt {
 				input := strings.TrimSpace(m.textarea.Value())
 				if input != "" {
@@ -165,6 +173,27 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	m.textarea, cmd = m.textarea.Update(msg)
 	cmds = append(cmds, cmd)
+	
+	// Adjust textarea height based on content
+	textareaLines := strings.Count(m.textarea.Value(), "\n") + 1
+	if textareaLines > 5 {
+		textareaLines = 5 // Cap at 5 lines
+	}
+	if textareaLines < 3 {
+		textareaLines = 3 // Minimum 3 lines
+	}
+	if m.textarea.Height() != textareaLines {
+		m.textarea.SetHeight(textareaLines)
+		// Recalculate viewport height
+		viewportHeight := m.height - textareaLines - 5
+		if viewportHeight > 25 {
+			viewportHeight = 25
+		}
+		if viewportHeight < 5 {
+			viewportHeight = 5
+		}
+		m.viewport.Height = viewportHeight
+	}
 
 	// Check if we should show suggestions
 	currentValue := m.textarea.Value()
@@ -201,9 +230,11 @@ func (m Model) View() string {
 		Height(m.viewport.Height + 2).
 		Render(m.viewport.View())
 
-	// Input area
+	// Input area with dynamic height
+	inputHeight := m.textarea.Height() + 2 // Add border padding
 	inputView := borderStyle.
 		Width(m.width - 2).
+		Height(inputHeight).
 		Render(m.textarea.View())
 
 	// Suggestions
