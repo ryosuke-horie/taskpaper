@@ -8,6 +8,9 @@ var rootCmd = &cobra.Command{
 	Use:   "tp",
 	Short: "TaskPaper CLI tool",
 	Long:  `TaskPaper CLI tool for generating Gantt charts and validating task files.`,
+	CompletionOptions: cobra.CompletionOptions{
+		DisableDefaultCmd: true,
+	},
 }
 
 func Execute() error {
