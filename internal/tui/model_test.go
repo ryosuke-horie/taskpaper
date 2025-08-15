@@ -464,9 +464,9 @@ func TestMultilineInput(t *testing.T) {
 	defer model.watcher.Close()
 
 	t.Run("initial textarea height", func(t *testing.T) {
-		// Initial height should be 3
-		if model.textarea.Height() != 3 {
-			t.Errorf("expected initial textarea height to be 3, got %d", model.textarea.Height())
+		// Initial height should be MinTextareaHeight
+		if model.textarea.Height() != MinTextareaHeight {
+			t.Errorf("expected initial textarea height to be %d, got %d", MinTextareaHeight, model.textarea.Height())
 		}
 	})
 
@@ -527,17 +527,17 @@ func TestMultilineInput(t *testing.T) {
 			{
 				name:       "single line",
 				input:      "single line text",
-				wantHeight: 3, // Minimum height
+				wantHeight: MinTextareaHeight,
 			},
 			{
 				name:       "two lines",
 				input:      "line 1\nline 2",
-				wantHeight: 3, // Still minimum
+				wantHeight: MinTextareaHeight,
 			},
 			{
 				name:       "three lines",
 				input:      "line 1\nline 2\nline 3",
-				wantHeight: 3, // At minimum
+				wantHeight: MinTextareaHeight,
 			},
 			{
 				name:       "four lines",
@@ -547,12 +547,12 @@ func TestMultilineInput(t *testing.T) {
 			{
 				name:       "five lines",
 				input:      "line 1\nline 2\nline 3\nline 4\nline 5",
-				wantHeight: 5,
+				wantHeight: MaxTextareaHeight,
 			},
 			{
-				name:       "six lines (should cap at 5)",
+				name:       "six lines (should cap at max)",
 				input:      "line 1\nline 2\nline 3\nline 4\nline 5\nline 6",
-				wantHeight: 5, // Capped at 5
+				wantHeight: MaxTextareaHeight,
 			},
 		}
 
