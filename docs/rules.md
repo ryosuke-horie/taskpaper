@@ -2,27 +2,22 @@
 
 ## 基本
 - ファイル: `tasks.txt`（拡張子自由。プレーンテキスト）
-- 表現: **TaskPaper風**（一行一タスク）
-- セクション: `P0:`, `P1:`, `P2:`, `Backlog:`, `Routines:` の5つ（`Routines:` は定期タスク用）
+- 表現: TaskPaper風（一行一タスク）
+- セクション: `P0:`, `P1:`, `P2:`, `Backlog:` の4つ
 
 ## タスク行の書式（必須タグあり）
-- タスク名 [@due(YYYY-MM-DD) | @repeat(<PATTERN>)] @kind(<KIND>) [任意タグ...]
-
+- タスク名 @due(YYYY-MM-DD) @kind(<KIND>) [任意タグ...]
 
 ### 必須タグ
+- `@due(YYYY-MM-DD)` … 期限（Backlog でも暫定で入れる。未定は入れない→Backlogへ）
 - `@kind(K)` … 固定集合から選択（下記）
-- 期限タスクは `@due(YYYY-MM-DD)`、定期タスクは `@repeat(<PATTERN>)` を付与（`@due` と併用しない）。
 
 ### @kind の固定集合
 選択肢はプロジェクトルートの `kinds.txt` を参照してください。追加・変更はPRで提案してください。
 
-### @repeat のパターン
-- `daily` / `weekdays` / `weekly` / `monthly`（必要に応じて拡張）
-- `Routines:` セクションでの利用を推奨。`@repeat` タスクは Gantt 対象外（`@due` のみ対象）。
-
 ### 任意タグ（推奨）
-- `@status(ready|doing|blocked|done)`  
-- `@src(gh:org/repo#123|url)` … 参照チケット  
+- `@status(ready|doing|blocked|done)`
+- `@src(gh:org/repo#123|url)` … 参照チケット
 - `@owner(name)` … 担当（チーム利用時）
 
 ## 例
@@ -39,17 +34,9 @@ P2:
 Backlog:
 - 新機能Xの調査 @due(2025-12-31) @kind(research)
 
-Routines:
-- 日次: タスク整理 @repeat(daily) @kind(ops)
-- 日次: メール確認 @repeat(weekdays) @kind(ops)
-
-
 ## バリデーション規則
-- 先頭が `- ` の行はタスクとして解釈する  
-- 次のいずれかを満たさなければ **エラー**  
-  - `@due(` と `@kind(` が両方存在
-  - `@repeat(` と `@kind(` が両方存在
-- `@due` は `YYYY-MM-DD` 形式のみ許可  
-- `@repeat` は上記パターンの厳密一致  
-- `@kind` は固定集合からの厳密一致（集合は `kinds.txt`）  
-- セクション外のタスク行は **警告**（修正推奨）
+- 先頭が `- ` の行はタスクとして解釈する
+- `@due(` と `@kind(` の両方が存在しなければエラー
+- `@due` は `YYYY-MM-DD` 形式のみ許可
+- `@kind` は固定集合からの厳密一致（集合は `kinds.txt`）
+- セクション外のタスク行は警告（修正推奨）

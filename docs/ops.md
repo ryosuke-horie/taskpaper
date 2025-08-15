@@ -9,7 +9,7 @@
 ## 生成物仕様
 - `dashboard.md`
   - セクション：P0/P1/P2
-  - Mermaid Gantt：`@due` があるタスクのみ（Backlog/Routinesは対象外）
+  - Mermaid Gantt：`@due` があるタスクのみ（Backlogは対象外）
 - `agenda.md`
   - Top P0（最大5）／期限超過／7日以内期限／Blocked の順
 

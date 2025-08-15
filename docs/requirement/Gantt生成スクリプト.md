@@ -13,7 +13,7 @@
 ## サブコマンド設計（Cobra）
 - `gantt`:
   - 役割: `tasks.txt` → Mermaid Gantt コードブロックを生成
-  - 対象: `P0:` `P1:` `P2:` のみ。`Backlog:`/`Routines:` は対象外
+  - 対象: `P0:` `P1:` `P2:` のみ（`Backlog:` は対象外）
   - 期日のみタスクはマイルストーン出力。`@start`+`@span` があれば期間タスク
   - フラグ: `--in`(default `tasks.txt`), `--out`(default stdout), `--title`, `--date-format`(default `YYYY-MM-DD`)
 - `validate`:
@@ -24,10 +24,8 @@
 - 予約（将来）: `dashboard`, `agenda`
 
 ## 入力ルール（抜粋）
-- セクション: `P0:`, `P1:`, `P2:`, `Backlog:`, `Routines:`
-- 必須: `@kind(<KIND>)`
-- 期日タスク: `@due(YYYY-MM-DD)` を付与
-- 定期タスク: `@repeat(daily|weekdays|weekly|monthly)` を付与（Gantt対象外）
+- セクション: `P0:`, `P1:`, `P2:`, `Backlog:`
+- 必須: `@kind(<KIND>)` と `@due(YYYY-MM-DD)`
 
 ## 出力（Mermaid Gantt）
 - ヘッダ: ```mermaid + `gantt`, `dateFormat YYYY-MM-DD`、任意で `title`

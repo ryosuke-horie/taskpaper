@@ -13,10 +13,8 @@
 
 ## コーディング規約・命名
 - Markdown: ATX見出し（`#`）、簡潔なセクション、約100桁で改行。ファイル名は小文字kebab-case（例: `ops.md`）。
-- タスク形式: `P0:`,`P1:`,`P2:`,`Backlog:` 配下に1行1タスク。必須タグは `@due(YYYY-MM-DD)` と `@kind(<kind>)`。任意: `@status(ready|doing|blocked|done)`, `@src(...)`, `@owner(...)`。
-- タスク形式: `P0:`,`P1:`,`P2:`,`Backlog:`,`Routines:` 配下に1行1タスク。`@kind(<kind>)` は必須、締切タスクは `@due(YYYY-MM-DD)`、定期タスクは `@repeat(daily|weekdays|weekly|monthly)` を付与（`@due` と併用しない）。任意: `@status(...)`, `@src(...)`, `@owner(...)`。`@kind` は ルートの `kinds.txt` の集合から選ぶ。
+- タスク形式: `P0:`,`P1:`,`P2:`,`Backlog:` 配下に1行1タスク。必須タグは `@due(YYYY-MM-DD)` と `@kind(<kind>)`。任意: `@status(ready|doing|blocked|done)`, `@src(...)`, `@owner(...)`。`@kind` は ルートの `kinds.txt` の集合から選ぶ。
 - 運用: `P0` は最大5件。完了は削除せず `@status(done)` を付けて `P2` 末尾へ移動。
- - 定期タスクは `Routines:` に置くと分離しやすい（Gantt 対象外）。
 
 ## テスト方針
 - 直近: `docs/prompts.md` の「バリデーションレポート」で `tasks.txt` を検証。違反例: `@due`/`@kind` 欠落、日付形式不正、セクション外のタスク行。

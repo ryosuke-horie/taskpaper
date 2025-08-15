@@ -22,7 +22,3 @@ Backlog:
 - Devinの公式ベストプラクティスを読み込み要点を整理する @kind(task)
 - dotfilesを作成 @kind(task)
 - coreフロントエンド単体テストについて @kind(minor)
-
-Routines:
-- 日次: タスク整理（P0の見直し/期限更新） @repeat(daily) @kind(ops)
-- 平日: メール・通知の確認 @repeat(weekdays) @kind(ops)

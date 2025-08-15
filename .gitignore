@@ -1,0 +1,8 @@
+# Generated artifacts
+dashboard.md
+agenda.md
+
+# Go build outputs (optional convenience)
+tp
+dist/
+bin/
