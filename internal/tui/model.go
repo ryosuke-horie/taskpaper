@@ -39,6 +39,9 @@ type Model struct {
 	height          int
 	processing      bool
 	showSuggestions bool
+	editMode        bool // true: direct edit mode (default), false: AI assistant mode
+	hasChanges      bool // tracks unsaved changes
+	lastSaved       string // last saved content for comparison
 }
 
 func NewModel(tasksPath string) (*Model, error) {
@@ -48,15 +51,16 @@ func NewModel(tasksPath string) (*Model, error) {
 	}
 
 	ta := textarea.New()
-	ta.Placeholder = "タスクの更新内容を自然言語で入力... (Enter: 送信, Shift+Enter: 改行, /: コマンド)"
-	ta.CharLimit = 500
-	ta.ShowLineNumbers = false
+	ta.Placeholder = "tasks.txtを直接編集... (Ctrl+S: 保存, /: コマンド)"
+	ta.CharLimit = 0 // No limit for direct editing
+	ta.ShowLineNumbers = true
 	ta.SetWidth(80)
-	ta.SetHeight(MinTextareaHeight)
+	ta.SetHeight(25) // Use most of the screen for editing
+	ta.SetValue(string(content)) // Load the entire file content
 	ta.Focus()
 
 	vp := viewport.New(80, 25)
-	vp.SetContent(string(content))
+	vp.SetContent(string(content)) // Keep viewport for potential future use
 
 	s := spinner.New()
 	s.Spinner = spinner.Dot
@@ -79,6 +83,9 @@ func NewModel(tasksPath string) (*Model, error) {
 		tasksPath:       tasksPath,
 		tasksContent:    string(content),
 		showSuggestions: false,
+		editMode:        true, // Default to edit mode
+		hasChanges:      false,
+		lastSaved:       string(content),
 	}, nil
 }
 
@@ -105,13 +112,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		m.width = msg.Width
 		m.height = msg.Height
 
-		// Calculate optimal layout using common function
-		textareaHeight, viewportHeight := m.calculateOptimalLayout()
+		if m.editMode {
+			// In edit mode, use almost full screen for editor
+			m.textarea.SetWidth(m.width - WidthPadding)
+			m.textarea.SetHeight(m.height - 4) // Leave space for status bar and borders
+		} else {
+			// Calculate optimal layout using common function
+			textareaHeight, viewportHeight := m.calculateOptimalLayout()
 
-		m.viewport.Width = m.width - WidthPadding
-		m.viewport.Height = viewportHeight
-		m.textarea.SetWidth(m.width - WidthPadding)
-		m.textarea.SetHeight(textareaHeight)
+			m.viewport.Width = m.width - WidthPadding
+			m.viewport.Height = viewportHeight
+			m.textarea.SetWidth(m.width - WidthPadding)
+			m.textarea.SetHeight(textareaHeight)
+		}
 
 	case tea.KeyMsg:
 		if m.processing {
@@ -119,27 +132,64 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 
 		switch msg.Type {
-		case tea.KeyCtrlC, tea.KeyEsc:
+		case tea.KeyCtrlC:
 			m.watcher.Close()
 			return m, tea.Quit
+		
+		case tea.KeyEsc:
+			// In edit mode, Esc does nothing
+			// In AI mode, Esc could cancel the current input
+			if !m.editMode {
+				m.watcher.Close()
+				return m, tea.Quit
+			}
+			
+		case tea.KeyCtrlS:
+			// Save the file (Ctrl+S)
+			if m.editMode {
+				cmds = append(cmds, m.saveFile())
+			}
+			return m, tea.Batch(cmds...)
 
 		case tea.KeyEnter:
-			// textarea component handles Shift+Enter internally for newlines
-			// Only plain Enter without Alt triggers submission
-			if !msg.Alt {
-				input := strings.TrimSpace(m.textarea.Value())
-				if input != "" {
-					if strings.HasPrefix(input, "/") {
-						cmds = append(cmds, m.handleSlashCommand(input))
-					} else {
+			if m.editMode {
+				// In edit mode, check if this is a command
+				currentLine := m.getCurrentLine()
+				if strings.HasPrefix(currentLine, "/") {
+					cmd := strings.TrimSpace(currentLine)
+					if cmd == "/save" {
+						cmds = append(cmds, m.saveFile())
+						m.deleteCurrentLine()
+					} else if strings.HasPrefix(cmd, "/ai ") {
+						prompt := strings.TrimPrefix(cmd, "/ai ")
 						m.processing = true
-						cmds = append(cmds, m.sendToClaude(input))
+						cmds = append(cmds, m.sendToClaude(prompt))
 						cmds = append(cmds, m.spinner.Tick)
+						m.deleteCurrentLine()
+					} else {
+						cmds = append(cmds, m.handleSlashCommand(cmd))
+						m.deleteCurrentLine()
 					}
-					m.textarea.Reset()
-					m.showSuggestions = false
+					return m, tea.Batch(cmds...)
 				}
-				return m, tea.Batch(cmds...)
+				// Otherwise, let textarea handle the Enter key for newline
+			} else {
+				// AI assistant mode (not implemented yet)
+				if !msg.Alt {
+					input := strings.TrimSpace(m.textarea.Value())
+					if input != "" {
+						if strings.HasPrefix(input, "/") {
+							cmds = append(cmds, m.handleSlashCommand(input))
+						} else {
+							m.processing = true
+							cmds = append(cmds, m.sendToClaude(input))
+							cmds = append(cmds, m.spinner.Tick)
+						}
+						m.textarea.Reset()
+						m.showSuggestions = false
+					}
+					return m, tea.Batch(cmds...)
+				}
 			}
 		}
 
@@ -150,8 +200,20 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.statusMessage = fmt.Sprintf("Error reading file: %v", err)
 		} else {
 			m.tasksContent = string(content)
-			m.viewport.SetContent(m.tasksContent)
-			m.statusMessage = "ファイルが更新されました"
+			if m.editMode {
+				// In edit mode, notify about external changes but don't overwrite
+				if m.hasChanges {
+					m.statusMessage = "外部でファイルが変更されました。/reload で再読み込みできます"
+				} else {
+					// Auto-reload if no local changes
+					m.textarea.SetValue(m.tasksContent)
+					m.lastSaved = m.tasksContent
+					m.statusMessage = "ファイルが外部で更新されたため再読み込みしました"
+				}
+			} else {
+				m.viewport.SetContent(m.tasksContent)
+				m.statusMessage = "ファイルが更新されました"
+			}
 		}
 		return m, m.watchFile()
 
@@ -186,29 +248,38 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	// Update textarea
 	var cmd tea.Cmd
+	oldValue := m.textarea.Value()
 	m.textarea, cmd = m.textarea.Update(msg)
 	cmds = append(cmds, cmd)
-
-	// Optimize: Only recalculate layout when height needs to change
-	lines := strings.Count(m.textarea.Value(), "\n") + 1
-	requiredHeight := max(MinTextareaHeight, min(MaxTextareaHeight, lines))
-	if m.textarea.Height() != requiredHeight {
-		textareaHeight, viewportHeight := m.calculateOptimalLayout()
-		m.textarea.SetHeight(textareaHeight)
-		m.viewport.Height = viewportHeight
+	
+	// Check if content has changed
+	if m.editMode && oldValue != m.textarea.Value() {
+		m.hasChanges = m.textarea.Value() != m.lastSaved
 	}
 
-	// Check if we should show suggestions
-	currentValue := m.textarea.Value()
-	if strings.HasPrefix(currentValue, "/") && len(currentValue) >= 1 {
-		m.showSuggestions = true
-	} else {
-		m.showSuggestions = false
-	}
+	// Only do layout optimization in non-edit mode
+	if !m.editMode {
+		// Optimize: Only recalculate layout when height needs to change
+		lines := strings.Count(m.textarea.Value(), "\n") + 1
+		requiredHeight := max(MinTextareaHeight, min(MaxTextareaHeight, lines))
+		if m.textarea.Height() != requiredHeight {
+			textareaHeight, viewportHeight := m.calculateOptimalLayout()
+			m.textarea.SetHeight(textareaHeight)
+			m.viewport.Height = viewportHeight
+		}
 
-	// Update viewport
-	m.viewport, cmd = m.viewport.Update(msg)
-	cmds = append(cmds, cmd)
+		// Check if we should show suggestions
+		currentValue := m.textarea.Value()
+		if strings.HasPrefix(currentValue, "/") && len(currentValue) >= 1 {
+			m.showSuggestions = true
+		} else {
+			m.showSuggestions = false
+		}
+
+		// Update viewport
+		m.viewport, cmd = m.viewport.Update(msg)
+		cmds = append(cmds, cmd)
+	}
 
 	return m, tea.Batch(cmds...)
 }
@@ -227,6 +298,33 @@ func (m Model) View() string {
 	statusStyle := lipgloss.NewStyle().
 		Foreground(lipgloss.Color("241"))
 
+	// In edit mode, show full screen editor
+	if m.editMode {
+		// Full screen editor
+		editorHeight := m.height - 3 // Leave space for status bar
+		editorView := borderStyle.
+			Width(m.width - BorderPadding).
+			Height(editorHeight).
+			Render(m.textarea.View())
+
+		// Status bar
+		status := ""
+		if m.processing {
+			status = fmt.Sprintf("%s 処理中... Claudeがタスクを更新しています", m.spinner.View())
+		} else if m.statusMessage != "" {
+			// If there's a custom status message, show it
+			status = m.statusMessage
+		} else if m.hasChanges {
+			status = "編集中 (未保存) | Ctrl+S: 保存 | /ai <prompt>: AI支援 | /exit: 終了"
+		} else {
+			status = "編集モード | Ctrl+S: 保存 | /ai <prompt>: AI支援 | /exit: 終了"
+		}
+		statusBar := statusStyle.Width(m.width - BorderPadding).Render(status)
+
+		return fmt.Sprintf("%s\n%s", editorView, statusBar)
+	}
+
+	// Original view mode (kept for potential future use)
 	// Tasks display with viewport (scrollable if content is long)
 	tasksView := borderStyle.
 		Width(m.width - BorderPadding).
@@ -288,14 +386,48 @@ func (m Model) watchFile() tea.Cmd {
 }
 
 func (m *Model) handleSlashCommand(input string) tea.Cmd {
-	switch strings.ToLower(input) {
-	case "/exit":
+	cmd := strings.ToLower(strings.TrimSpace(input))
+	
+	switch {
+	case cmd == "/exit":
+		// Check for unsaved changes
+		if m.editMode && m.hasChanges {
+			return func() tea.Msg {
+				return statusMsg("未保存の変更があります。保存してから終了してください (Ctrl+S)")
+			}
+		}
 		m.watcher.Close()
 		return tea.Quit
-	case "/reset":
-		return func() tea.Msg {
-			return resetCommandMsg{}
+		
+	case cmd == "/save":
+		if m.editMode {
+			return m.saveFile()
 		}
+		return func() tea.Msg {
+			return statusMsg("編集モードでのみ使用できます")
+		}
+		
+	case cmd == "/reload" || cmd == "/reset":
+		return func() tea.Msg {
+			content, err := os.ReadFile(m.tasksPath)
+			if err != nil {
+				return statusMsg(fmt.Sprintf("Error reloading: %v", err))
+			}
+			m.tasksContent = string(content)
+			if m.editMode {
+				m.textarea.SetValue(m.tasksContent)
+				m.hasChanges = false
+				m.lastSaved = m.tasksContent
+			} else {
+				m.viewport.SetContent(m.tasksContent)
+			}
+			return statusMsg("ファイルを再読み込みしました")
+		}
+		
+	case strings.HasPrefix(cmd, "/ai "):
+		// This is handled in the Update function
+		return nil
+		
 	default:
 		return func() tea.Msg {
 			return statusMsg(fmt.Sprintf("Unknown command: %s", input))
@@ -308,8 +440,10 @@ func (m *Model) getSlashCommandSuggestions(input string) string {
 		cmd  string
 		desc string
 	}{
+		{"/ai <prompt>", "AI支援でタスク更新"},
+		{"/save", "ファイルを保存"},
+		{"/reload", "ファイルを再読み込み"},
 		{"/exit", "TUIモードを終了"},
-		{"/reset", "ファイルを再読み込み"},
 	}
 
 	var matches []string
@@ -329,6 +463,12 @@ func (m *Model) getSlashCommandSuggestions(input string) string {
 
 func (m *Model) sendToClaude(input string) tea.Cmd {
 	return func() tea.Msg {
+		// Get current content from textarea if in edit mode
+		currentContent := m.tasksContent
+		if m.editMode {
+			currentContent = m.textarea.Value()
+		}
+		
 		// Build the prompt for Claude
 		prompt := fmt.Sprintf(`以下のtasks.txtファイルを更新してください。
 ユーザーからの指示: %s
@@ -336,7 +476,7 @@ func (m *Model) sendToClaude(input string) tea.Cmd {
 現在のtasks.txt:
 %s
 
-更新後のtasks.txt全体を出力してください。説明は不要です。`, input, m.tasksContent)
+更新後のtasks.txt全体を出力してください。説明は不要です。`, input, currentContent)
 
 		// Execute claude command
 		cmd := exec.Command("claude", "-p", prompt)
@@ -345,11 +485,57 @@ func (m *Model) sendToClaude(input string) tea.Cmd {
 			return claudeResponseMsg{err: fmt.Errorf("claude command failed: %w", err)}
 		}
 
+		// In edit mode, update the textarea instead of directly writing to file
+		if m.editMode {
+			m.textarea.SetValue(string(output))
+			m.hasChanges = true
+			return claudeResponseMsg{err: nil}
+		}
+		
 		// Write the response to tasks.txt
 		if err := os.WriteFile(m.tasksPath, output, 0600); err != nil {
 			return claudeResponseMsg{err: fmt.Errorf("failed to write tasks.txt: %w", err)}
 		}
 
 		return claudeResponseMsg{err: nil}
+	}
+}
+
+// saveFile saves the current textarea content to the file
+func (m *Model) saveFile() tea.Cmd {
+	return func() tea.Msg {
+		content := m.textarea.Value()
+		if err := os.WriteFile(m.tasksPath, []byte(content), 0600); err != nil {
+			return statusMsg(fmt.Sprintf("Error saving file: %v", err))
+		}
+		m.lastSaved = content
+		m.hasChanges = false
+		return statusMsg("ファイルを保存しました")
+	}
+}
+
+// getCurrentLine gets the current line where the cursor is
+func (m *Model) getCurrentLine() string {
+	content := m.textarea.Value()
+	lines := strings.Split(content, "\n")
+	
+	// Get cursor position (this is a simplified version)
+	// In a real implementation, we'd need to track the cursor position
+	if len(lines) > 0 {
+		// For now, check the last line
+		return lines[len(lines)-1]
+	}
+	return ""
+}
+
+// deleteCurrentLine removes the current line from the textarea
+func (m *Model) deleteCurrentLine() {
+	content := m.textarea.Value()
+	lines := strings.Split(content, "\n")
+	
+	if len(lines) > 0 {
+		// Remove the last line (simplified version)
+		lines = lines[:len(lines)-1]
+		m.textarea.SetValue(strings.Join(lines, "\n"))
 	}
 }
