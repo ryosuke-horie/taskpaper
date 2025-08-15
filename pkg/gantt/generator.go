@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"sort"
 	"strings"
-	"time"
 
 	"github.com/r-horie/taskpaper/pkg/parse"
 )
@@ -95,13 +94,13 @@ func GenerateChart(tasks []parse.Task, config Config) string {
 		if start, hasStart := task.Tags["start"]; hasStart {
 			if span, hasSpan := task.Tags["span"]; hasSpan {
 				if end, hasEnd := task.Tags["end"]; hasEnd {
-					days := calculateSpan(start, end)
+					days := parse.CalculateSpan(start, end)
 					sb.WriteString(fmt.Sprintf("    %s :%s, %s, %dd\n", taskName, status, start, days))
 				} else {
 					sb.WriteString(fmt.Sprintf("    %s :%s, %s, %sd\n", taskName, status, start, span))
 				}
 			} else if end, hasEnd := task.Tags["end"]; hasEnd {
-				days := calculateSpan(start, end)
+				days := parse.CalculateSpan(start, end)
 				sb.WriteString(fmt.Sprintf("    %s :%s, %s, %dd\n", taskName, status, start, days))
 			} else {
 				sb.WriteString(fmt.Sprintf("    %s :%s, %s, 1d\n", taskName, status, start))
@@ -148,18 +147,4 @@ func getTaskStatus(task parse.Task) string {
 		}
 	}
 	return ""
-}
-
-// calculateSpan calculates the number of days between two dates
-func calculateSpan(start, end string) int {
-	startDate, err1 := time.Parse("2006-01-02", start)
-	endDate, err2 := time.Parse("2006-01-02", end)
-	if err1 != nil || err2 != nil {
-		return 1
-	}
-	days := int(endDate.Sub(startDate).Hours()/24) + 1
-	if days < 1 {
-		days = 1
-	}
-	return days
 }

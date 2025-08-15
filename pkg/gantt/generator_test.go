@@ -163,27 +163,6 @@ func TestGetTaskStatus(t *testing.T) {
 	}
 }
 
-func TestCalculateSpan(t *testing.T) {
-	tests := []struct {
-		start    string
-		end      string
-		expected int
-	}{
-		{"2025-08-15", "2025-08-15", 1},
-		{"2025-08-15", "2025-08-16", 2},
-		{"2025-08-15", "2025-08-20", 6},
-		{"2025-08-20", "2025-08-15", 1}, // end before start
-		{"invalid", "2025-08-15", 1},    // invalid date
-		{"2025-08-15", "invalid", 1},    // invalid date
-	}
-
-	for _, tt := range tests {
-		result := calculateSpan(tt.start, tt.end)
-		if result != tt.expected {
-			t.Errorf("calculateSpan(%q, %q) = %d, want %d", tt.start, tt.end, result, tt.expected)
-		}
-	}
-}
 
 func TestGenerate(t *testing.T) {
 	tasks := []parse.Task{
