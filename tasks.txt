@@ -5,6 +5,9 @@ P1:
 - 監視・通知の方式検討 @due(2025-08-18) @kind(サービス終了)
 - CLAUDE.mdのテンプレ作成 @due(2025-08-20) @kind(AI運用)
 - Slackチャンネル作成 @due(2025-08-18) @kind(AI運用)
+- 【AI運用: Slack専用チャンネル開設と運用ポリシー周知】 devinのログインアカウント発行 @due(2025-08-18) @kind(AI運用)
+ - 【AI運用: Slack投稿事例・Tips等のまとめ作成】 Slack投稿事例・Tips・評価の収集（情報が集まらない場合は翌週（9/1週）に繰り越し） @due(2025-08-25) @kind(AI運用)
+ - 【AI運用: Slack投稿事例・Tips等のまとめ作成】 資料作成（情報が集まらない場合は翌週（9/1週）に繰り越し） @due(2025-08-25) @kind(AI運用)
 
 P2:
 - Agentic Codingのフロー図を作る @due(2025-09-30) @kind(AI運用)
@@ -14,22 +17,14 @@ P2:
 - バウンス通知のBQ取り込み @due(2025-08-31) @kind(Sendgrid)
 
 Backlog:
-- 【AI運用: Slack専用チャンネル開設と運用ポリシー周知】 devinのログインアカウント発行 @kind(AI運用)
 - 従業員数自動化の検証をProbeでIssueを追加 @kind(task)
 - 工数の消化具合を可視化するツールが欲しい @kind(task)
 - Devinの公式ベストプラクティスを読み込み要点を整理する @kind(task)
 - dotfilesを作成 @kind(task)
 - coreフロントエンド単体テストについて @kind(minor)
 
-- 【AI運用: Slack専用チャンネル開設と運用ポリシー周知】 Slack専用チャンネルの作成 @kind(AI運用)
-- 【AI運用: Slack専用チャンネル開設と運用ポリシー周知】 Slack専用チャンネルの運用ポリシー作成（目的・投稿例・歓迎する内容・禁止事項） @kind(AI運用)
-- 【AI運用: Slack専用チャンネル開設と運用ポリシー周知】 Slack初回告知投稿の作成＆投稿 @kind(AI運用)
-- 【AI運用: Slack専用チャンネル開設と運用ポリシー周知】 Slack運用開始後の初期レビュー（1〜2週間後の投稿数・反応分析） @kind(AI運用)
-
 - 【AI運用: Slack投稿事例・Tips等のまとめ作成】 Slackチャンネル投稿内容の収集ルール策定（期間・対象） @kind(AI運用)
-- 【AI運用: Slack投稿事例・Tips等のまとめ作成】 Slack投稿事例・Tips・評価の収集（定期） @kind(AI運用)
-- 【AI運用: Slack投稿事例・Tips等のまとめ作成】 投稿内容の編集・タグ付け・整理 @kind(AI運用)
-- 【AI運用: Slack投稿事例・Tips等のまとめ作成】 定例共有用資料の作成（1〜2週間単位） @kind(AI運用)
+ 
 - 【AI運用: Slack投稿事例・Tips等のまとめ作成／ナレッジ保存用Notion DB整備】 過去分アーカイブのNotion登録 @kind(AI運用)
 
 - 【AI運用: ナレッジ保存用Notion DB整備】 ナレッジ保存用Notion DB構造設計（フィールド定義） @kind(AI運用)
@@ -66,6 +61,7 @@ Backlog:
 - 【AI運用: AI活用による業務自動化・負荷軽減】 PoC実装＆テスト @kind(AI運用)
 - 【AI運用: AI活用による業務自動化・負荷軽減】 効果測定（削減時間、精度） @kind(AI運用)
 - 【AI運用: AI活用による業務自動化・負荷軽減】 本番導入＆マニュアル作成 @kind(AI運用)
+- 【AI運用: Slack専用チャンネル開設と運用ポリシー周知】 Slack専用チャンネルの運用ポリシー作成（目的・投稿例・歓迎する内容・禁止事項） @status(done) @kind(AI運用)
 
 Done:
 - taskpaper調整 @due(2025-08-15) @kind(task)
