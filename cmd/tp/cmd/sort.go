@@ -4,11 +4,9 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"sort"
-	"strings"
-	"time"
 
-	"github.com/r-horie/taskpaper/internal/parser"
+	"github.com/r-horie/taskpaper/pkg/parse"
+	sortpkg "github.com/r-horie/taskpaper/pkg/sort"
 	"github.com/spf13/cobra"
 )
 
@@ -29,32 +27,25 @@ func init() {
 }
 
 func runSort(cmd *cobra.Command, args []string) error {
-	kinds, err := parser.LoadKinds("kinds.txt")
-	if err != nil {
-		return fmt.Errorf("failed to load kinds.txt: %w", err)
-	}
-
+	// Parse tasks from file
 	file, err := os.Open(sortInFile)
 	if err != nil {
 		return fmt.Errorf("failed to open input file: %w", err)
 	}
 	defer file.Close()
 
-	p := parser.NewParser(kinds)
-	tasks, err := p.ParseTasks(file)
+	tasks, err := parse.Tasks(file)
 	if err != nil {
 		return fmt.Errorf("failed to parse tasks: %w", err)
 	}
 
-	tasksBySection := make(map[string][]parser.Task)
-	for _, task := range tasks {
-		tasksBySection[task.Section] = append(tasksBySection[task.Section], task)
-	}
+	// Sort tasks within sections
+	sortedBySection := sortpkg.WithinSections(tasks)
 
-	for section := range tasksBySection {
-		sortTasksByDueDate(tasksBySection[section])
-	}
+	// Format output
+	formatted := sortpkg.FormatTaskPaper(sortedBySection, sortpkg.DefaultSectionOrder())
 
+	// Write output
 	var output io.Writer = cmd.OutOrStdout()
 	if sortOutFile != "-" {
 		outFile, err := os.Create(sortOutFile)
@@ -65,51 +56,7 @@ func runSort(cmd *cobra.Command, args []string) error {
 		output = outFile
 	}
 
-	sections := []string{"P0", "P1", "P2", "Backlog", "Done"}
-	for _, section := range sections {
-		if tasks, exists := tasksBySection[section]; exists && len(tasks) > 0 {
-			fmt.Fprintf(output, "%s:\n", section)
-			for _, task := range tasks {
-				fmt.Fprintln(output, task.RawLine)
-			}
-			fmt.Fprintln(output)
-		}
-	}
+	fmt.Fprint(output, formatted)
 
 	return nil
-}
-
-func sortTasksByDueDate(tasks []parser.Task) {
-	sort.Slice(tasks, func(i, j int) bool {
-		dueI, hasI := tasks[i].Tags["due"]
-		dueJ, hasJ := tasks[j].Tags["due"]
-
-		if !hasI && !hasJ {
-			return strings.Compare(tasks[i].Name, tasks[j].Name) < 0
-		}
-		if !hasI {
-			return false
-		}
-		if !hasJ {
-			return true
-		}
-
-		dateI, errI := time.Parse("2006-01-02", dueI)
-		dateJ, errJ := time.Parse("2006-01-02", dueJ)
-
-		if errI != nil && errJ != nil {
-			return strings.Compare(tasks[i].Name, tasks[j].Name) < 0
-		}
-		if errI != nil {
-			return false
-		}
-		if errJ != nil {
-			return true
-		}
-
-		if dateI.Equal(dateJ) {
-			return strings.Compare(tasks[i].Name, tasks[j].Name) < 0
-		}
-		return dateI.Before(dateJ)
-	})
 }

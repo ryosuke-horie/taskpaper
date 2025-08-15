@@ -343,8 +343,11 @@ Done:`
 
 		cmd.SetArgs([]string{"sort", "--in", "tasks.txt", "--out", "-"})
 		err = cmd.Execute()
-		assert.Error(t, err)
-		assert.Contains(t, err.Error(), "failed to load kinds.txt")
+		// Sort command no longer requires kinds.txt, so it should succeed
+		assert.NoError(t, err)
+		output := buf.String()
+		assert.Contains(t, output, "P1:")
+		assert.Contains(t, output, "Task A")
 	})
 
 	t.Run("preserves task indentation and formatting", func(t *testing.T) {

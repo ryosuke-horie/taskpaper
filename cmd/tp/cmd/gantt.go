@@ -4,10 +4,9 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"sort"
-	"strings"
 
-	"github.com/r-horie/taskpaper/internal/parser"
+	"github.com/r-horie/taskpaper/pkg/gantt"
+	"github.com/r-horie/taskpaper/pkg/parse"
 	"github.com/spf13/cobra"
 )
 
@@ -34,26 +33,37 @@ func init() {
 }
 
 func runGantt(cmd *cobra.Command, args []string) error {
-	kinds, err := parser.LoadKinds("kinds.txt")
+	// Try to load kinds for validation (optional for gantt)
+	kindsFile, err := os.Open("kinds.txt")
 	if err != nil {
-		log.Printf("Warning: Could not load kinds.txt: %v", err)
-		kinds = []string{}
+		log.Printf("Warning: Could not open kinds.txt: %v", err)
+	}
+	if kindsFile != nil {
+		defer kindsFile.Close()
+		_, err = parse.Kinds(kindsFile)
+		if err != nil {
+			log.Printf("Warning: Could not parse kinds.txt: %v", err)
+		}
 	}
 
+	// Parse tasks from file
 	file, err := os.Open(ganttInFile)
 	if err != nil {
 		return fmt.Errorf("failed to open input file: %w", err)
 	}
 	defer file.Close()
 
-	p := parser.NewParser(kinds)
-	tasks, err := p.ParseTasks(file)
+	tasks, err := parse.Tasks(file)
 	if err != nil {
 		return fmt.Errorf("failed to parse tasks: %w", err)
 	}
 
-	ganttTasks := filterAndSortTasks(tasks)
-	output := generateGanttChart(ganttTasks, ganttTitle, ganttDateFormat)
+	// Generate Gantt chart
+	config := gantt.Config{
+		Title:      ganttTitle,
+		DateFormat: ganttDateFormat,
+	}
+	output := gantt.Generate(tasks, config)
 
 	if ganttOutFile == "-" {
 		cmd.Print(output)
@@ -64,109 +74,4 @@ func runGantt(cmd *cobra.Command, args []string) error {
 	}
 
 	return nil
-}
-
-func filterAndSortTasks(tasks []parser.Task) []parser.Task {
-	var filtered []parser.Task
-	for _, task := range tasks {
-		if task.Section == "P0" || task.Section == "P1" || task.Section == "P2" {
-			if _, hasDue := task.Tags["due"]; hasDue {
-				filtered = append(filtered, task)
-			} else if _, hasStart := task.Tags["start"]; hasStart {
-				filtered = append(filtered, task)
-			}
-		}
-	}
-
-	sort.Slice(filtered, func(i, j int) bool {
-		sectionOrder := map[string]int{"P0": 0, "P1": 1, "P2": 2}
-		if sectionOrder[filtered[i].Section] != sectionOrder[filtered[j].Section] {
-			return sectionOrder[filtered[i].Section] < sectionOrder[filtered[j].Section]
-		}
-
-		iDate := filtered[i].Tags["due"]
-		if start, ok := filtered[i].Tags["start"]; ok {
-			iDate = start
-		}
-		jDate := filtered[j].Tags["due"]
-		if start, ok := filtered[j].Tags["start"]; ok {
-			jDate = start
-		}
-
-		if iDate != jDate {
-			return iDate < jDate
-		}
-		return filtered[i].Name < filtered[j].Name
-	})
-
-	return filtered
-}
-
-func generateGanttChart(tasks []parser.Task, title, dateFormat string) string {
-	var sb strings.Builder
-
-	sb.WriteString("```mermaid\n")
-	sb.WriteString("gantt\n")
-	sb.WriteString(fmt.Sprintf("    dateFormat %s\n", dateFormat))
-	if title != "" {
-		sb.WriteString(fmt.Sprintf("    title %s\n", title))
-	}
-	sb.WriteString("\n")
-
-	currentSection := ""
-	for _, task := range tasks {
-		if task.Section != currentSection {
-			currentSection = task.Section
-			sb.WriteString(fmt.Sprintf("    section %s\n", currentSection))
-		}
-
-		taskName := sanitizeTaskName(task.Name)
-		status := getTaskStatus(task)
-
-		if start, hasStart := task.Tags["start"]; hasStart {
-			if span, hasSpan := task.Tags["span"]; hasSpan {
-				if end, hasEnd := task.Tags["end"]; hasEnd {
-					days := parser.CalculateSpan(start, end)
-					sb.WriteString(fmt.Sprintf("    %s :%s, %s, %dd\n", taskName, status, start, days))
-				} else {
-					sb.WriteString(fmt.Sprintf("    %s :%s, %s, %sd\n", taskName, status, start, span))
-				}
-			} else if end, hasEnd := task.Tags["end"]; hasEnd {
-				days := parser.CalculateSpan(start, end)
-				sb.WriteString(fmt.Sprintf("    %s :%s, %s, %dd\n", taskName, status, start, days))
-			} else {
-				sb.WriteString(fmt.Sprintf("    %s :%s, %s, 1d\n", taskName, status, start))
-			}
-		} else if due, hasDue := task.Tags["due"]; hasDue {
-			if status != "" {
-				sb.WriteString(fmt.Sprintf("    %s :%s, %s, 0d\n", taskName, status, due))
-			} else {
-				sb.WriteString(fmt.Sprintf("    %s :milestone, %s, 0d\n", taskName, due))
-			}
-		}
-	}
-
-	sb.WriteString("```\n")
-	return sb.String()
-}
-
-func sanitizeTaskName(name string) string {
-	name = strings.ReplaceAll(name, ":", " ")
-	name = strings.ReplaceAll(name, ",", " ")
-	name = strings.ReplaceAll(name, ";", " ")
-	return strings.TrimSpace(name)
-}
-
-func getTaskStatus(task parser.Task) string {
-	if status, ok := task.Tags["status"]; ok {
-		switch status {
-		case "doing":
-			return "active"
-		case "done":
-			return "done"
-		case "blocked":
-			return "crit"
-		}
-	}
-	return ""
 }
