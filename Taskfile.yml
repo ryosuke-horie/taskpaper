@@ -27,6 +27,12 @@ tasks:
     cmds:
       - ./tp sort --in tasks.txt --out -
 
+  tui:
+    desc: Start TUI mode for interactive task management
+    deps: [build]
+    cmds:
+      - ./tp tui
+
   all:
     desc: Validate and generate Gantt chart
     deps: [validate, gantt]
