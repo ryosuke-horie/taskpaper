@@ -1,4 +1,4 @@
-# D2Eテスト要件（testscript × tp）
+# E2Eテスト要件（testscript × tp）
 
 ## 目的
 - `tp` の基本機能（`gantt`/`validate`）の正常系のみを薄く検証し、
@@ -37,7 +37,7 @@
 - 期待: 非0終了、エラー一覧が `want.txt` と一致
 
 ## 実行手順（例）
-- `go test ./... -run TestD2E`（testscriptのケース名で絞り込み）
+- `go test ./... -run TestE2E`（testscriptのケース名で絞り込み）
 - テストスクリプト例配置: `cmd/tp/testdata/d2e.txt`（将来追加）
 
 ## 判定基準

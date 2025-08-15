@@ -1,7 +1,7 @@
 # プロジェクト TODO
 
 ## リファイメント
-### D2Eテスト要件（基本動作・ファイルI/O）
+### E2Eテスト要件（基本動作・ファイルI/O）
 - 目的: `tp` の基本機能（`gantt`/`validate`）について、正の経路のみを薄く検証し、入出力が期待通りかを確認する。
 - 対象: `tp gantt`（Mermaid生成）/ `tp validate`（形式検証）。イレギュラーケースは対象外。
 - 前提: `testscript` を用いて一時ワークスペース上で検証。`TZ=UTC` を固定し再現性を担保。
@@ -14,9 +14,9 @@
 
 ## メインタスク
 - [ ] `testscript` の雛形追加（`cmd/tp`配下にスクリプト/テスト）
-- [ ] gantt/最小ケースのD2E（`out.mmd` vs `want.mmd`）
-- [ ] validate/正常系のD2E（0終了＋成功文言）
-- [ ] validate/違反ケースのD2E（非0終了＋`want.txt`一致）
+- [ ] gantt/最小ケースのE2E（`out.mmd` vs `want.mmd`）
+- [ ] validate/正常系のE2E（0終了＋成功文言）
+- [ ] validate/違反ケースのE2E（非0終了＋`want.txt`一致）
 
 ## 未実装タスク
 
