@@ -1,7 +1,5 @@
-major
+AI運用
+サービス終了
+求人検索
 minor
-ai
-ops
-mgmt
-research
-misc
+Sendgird
