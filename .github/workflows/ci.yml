@@ -3,16 +3,31 @@ name: CI
 on:
   push:
     branches: [ main ]
+    paths:
+      - 'cmd/**'
+      - 'internal/**'
+      - 'testdata/**'
+      - '.golangci.yml'
+      - 'go.mod'
+      - 'go.sum'
+      - 'Taskfile.yml'
+      - '.github/workflows/ci.yml'
   pull_request:
     branches: [ main ]
+    paths:
+      - 'cmd/**'
+      - 'internal/**'
+      - 'testdata/**'
+      - '.golangci.yml'
+      - 'go.mod'
+      - 'go.sum'
+      - 'Taskfile.yml'
+      - '.github/workflows/ci.yml'
 
 jobs:
-  test:
-    name: Test
+  ci:
+    name: Test, Lint & Build
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        go-version: ['1.22', '1.23']
     
     steps:
     - name: Checkout code
@@ -21,7 +36,7 @@ jobs:
     - name: Setup Go
       uses: actions/setup-go@v5
       with:
-        go-version: ${{ matrix.go-version }}
+        go-version: '1.23'
         cache: true
     
     - name: Download dependencies
@@ -30,60 +45,24 @@ jobs:
     - name: Run tests
       run: go test -v -race -coverprofile=coverage.out ./...
     
-    - name: Upload coverage reports
-      if: matrix.go-version == '1.23'
-      uses: codecov/codecov-action@v4
-      with:
-        files: ./coverage.out
-        fail_ci_if_error: false
-        verbose: true
-      continue-on-error: true
-
-  lint:
-    name: Lint
-    runs-on: ubuntu-latest
-    
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-    
-    - name: Setup Go
-      uses: actions/setup-go@v5
-      with:
-        go-version: '1.23'
-        cache: true
-    
     - name: golangci-lint
       uses: golangci/golangci-lint-action@v6
       with:
         version: latest
         args: --timeout=5m
-
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    needs: [test, lint]
-    
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-    
-    - name: Setup Go
-      uses: actions/setup-go@v5
-      with:
-        go-version: '1.23'
-        cache: true
     
     - name: Build binary
-      run: |
-        go build -v -o tp ./cmd/tp
-        ./tp --help
+      run: go build -v -o tp ./cmd/tp
     
-    - name: Test binary
+    - name: Verify binary
       run: |
+        ./tp --help
+        ./tp gantt --help
+        ./tp validate --help
+        
+        # Quick smoke test
         echo "P0:" > test_tasks.txt
         echo "- テストタスク @due(2025-08-15) @kind(task)" >> test_tasks.txt
         echo "task" > kinds.txt
         ./tp validate --in test_tasks.txt
-        ./tp gantt --in test_tasks.txt --out test_gantt.md --title "Test"
-        cat test_gantt.md
+        ./tp gantt --in test_tasks.txt --out - --title "Test"
