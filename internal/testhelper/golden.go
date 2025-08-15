@@ -49,4 +49,3 @@ func CompareStringWithGolden(t *testing.T, goldenPath string, actual string) {
 	t.Helper()
 	CompareWithGolden(t, goldenPath, []byte(actual))
 }
-
