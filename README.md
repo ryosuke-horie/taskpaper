@@ -1,46 +1,110 @@
 # taskpaper
 
-このリポジトリは、TaskPaper風の `tasks.txt` をソース・オブ・トゥルースとして、ダッシュボード（優先度別一覧＋Gantt）と1on1用アジェンダを運用するための最小構成です。
+TaskPaper形式のタスク管理システム。`tasks.txt`をソース・オブ・トゥルースとして、優先度別タスク管理とGanttチャート生成を行うCLIツールを提供します。
 
-## プロジェクト構成
-- `tasks.txt`: タスク一覧（P0/P1/P2/Backlog、各行に `@due(YYYY-MM-DD)` と `@kind(K)`）
-- `dashboard.md`, `agenda.md`: 生成物（.gitignore 済み）
-- `kinds.txt`: `@kind` の正規集合
-- `AGENTS.md`: コントリビュータ向けガイド
-- `agent.md`: 企画・目的・運用ルール
-- `docs/ops.md`: 週次運用と生成物仕様
-- `docs/rules.md`: タスク形式と検証ルール
-- `docs/requirement/Gantt生成スクリプト.md`: Go(Cobra) CLI の要件
-- `to do.md` / `to do.txt`: プロジェクト保守用のTODO（バリデータ/CI等）
+## 特徴
 
-## 使い方（現状）
-1) `tasks.txt` を編集（P0は最大5件、必須タグを満たす）
-2) `docs/prompts.md` のプロンプトを使って Codex に以下を依頼
-   - ダッシュボード生成 → `dashboard.md`
-   - アジェンダ生成 → `agenda.md`
-3) 1on1後は変更点を `tasks.txt` に反映（完了は `@status(done)` 付与し P2 末尾）
-4) バリデーションは当面「バリデーションレポート」プロンプトを使用
+- ✅ TaskPaper形式による直感的なタスク管理
+- 📊 Mermaid形式のGanttチャート自動生成
+- 🔍 タスク形式の厳密なバリデーション
+- 📅 優先度別タスク管理（P0/P1/P2/Backlog）
+- 🚀 Go製の高速CLIツール
 
-## CLIツール（Go 1.23 + Cobra）
+## インストール
 
-### コマンド一覧
-- サブコマンド `gantt`/`validate`/`sort` を持つCLI（`tp`）で生成・検証・ソートを実行
-  - `tp gantt`: Ganttチャート生成
-  - `tp validate`: タスク形式の検証
-  - `tp sort`: @due日付順でタスクをソート
-- Taskfile/Makefile から各コマンドをラップ可能
-
-### ビルドと実行
+### Go installを使用
 ```bash
-# ビルド
-task build
-# または
-go build -o tp ./cmd/tp
+go install github.com/ryosuke-horie/taskpaper/cmd/tp@latest
+```
 
-# 実行例
-./tp validate --in tasks.txt
-./tp gantt --in tasks.txt --out gantt.md --title "Roadmap"
-./tp sort --in tasks.txt --out tasks.txt
+### ソースからビルド
+```bash
+# リポジトリをクローン
+git clone https://github.com/ryosuke-horie/taskpaper.git
+cd taskpaper
+
+# ビルド
+go build -o tp ./cmd/tp
+# または Taskfileを使用
+task build
+```
+
+## 使い方
+
+### タスクの検証
+```bash
+# tasks.txtの形式を検証
+tp validate --in tasks.txt
+
+# 別のファイルを検証
+tp validate --in my-tasks.txt
+```
+
+### Ganttチャート生成
+```bash
+# 標準出力に出力
+tp gantt --in tasks.txt --out - --title "My Roadmap"
+
+# ファイルに出力
+tp gantt --in tasks.txt --out gantt.md --title "Project Timeline"
+
+# タイトルなしで生成
+tp gantt --in tasks.txt --out gantt.md
+```
+
+### タスクのソート
+```bash
+# @due日付順でソート（ファイルを直接更新）
+tp sort --in tasks.txt --out tasks.txt
+
+# 別ファイルに出力
+tp sort --in tasks.txt --out sorted-tasks.txt
+```
+
+## TaskPaper形式
+
+### 基本構造
+```
+P0:
+- 最重要タスク @due(2025-08-20) @kind(task) @status(doing)
+- 別の重要タスク @due(2025-08-25) @kind(task)
+
+P1:
+- 重要タスク @due(2025-08-30) @kind(milestone)
+
+P2:
+- 通常タスク @due(2025-09-01) @kind(task)
+
+Backlog:
+- 将来のタスク @due(2025-10-01) @kind(idea)
+
+Done:
+- 完了タスク @due(2025-08-10) @kind(task) @status(done)
+```
+
+### セクション
+- **P0**: 最優先タスク（最大5件）
+- **P1**: 重要タスク
+- **P2**: 通常タスク
+- **Backlog**: 将来のタスク
+- **Done**: 完了済みタスク
+
+### 必須タグ
+- `@due(YYYY-MM-DD)`: 期限日（必須）
+- `@kind(<値>)`: タスク種別（必須、kinds.txtから選択）
+
+### オプションタグ
+- `@status(doing|done)`: タスク状態
+- その他、自由にタグを追加可能
+
+### kinds.txtの管理
+`kinds.txt`ファイルに利用可能な`@kind`の値を定義:
+```
+task
+milestone
+idea
+bug
+feature
 ```
 
 ## テスト
@@ -71,9 +135,54 @@ task test:e2e:watch
 
 テストデータは `cmd/tp/testdata/` に配置されており、`TZ=UTC`で再現性を確保
 
-## ルールと約束
-- 形式: `docs/rules.md`、`@kind` 値は `kinds.txt` に厳密一致
-- 生成物は Git 管理外（`.gitignore` 済み）
-- コミット: Conventional Commits を推奨（例: `docs: README を更新`）
+## 開発
 
-詳細は `AGENTS.md` と `docs/ops.md` を参照してください。
+### Taskfileの使用
+
+プロジェクトでは[Task](https://taskfile.dev/)を使用して開発タスクを管理:
+
+```bash
+# ビルド
+task build
+
+# テスト実行
+task test
+
+# 静的解析
+task lint
+
+# フォーマット
+task fmt
+
+# 利用可能なタスク一覧
+task --list
+```
+
+### プロジェクト構成
+
+```
+.
+├── cmd/tp/          # CLIエントリーポイント
+├── internal/        # 内部パッケージ
+│   ├── gantt/      # Ganttチャート生成
+│   ├── parser/     # TaskPaperパーサー
+│   ├── sorter/     # タスクソート
+│   └── validator/  # バリデーション
+├── tasks.txt        # タスク管理ファイル
+├── kinds.txt        # @kind定義
+├── docs/           # ドキュメント
+│   ├── rules.md    # タスク記述ルール
+│   └── requirement/ # 実装要件
+└── Taskfile.yml     # Task定義
+```
+
+## ドキュメント
+
+- [タスク記述ルール](docs/rules.md)
+- [週次運用ガイド](docs/ops.md)
+- [コントリビュータガイド](AGENTS.md)
+- [CLI実装要件](docs/requirement/Gantt生成スクリプト.md)
+
+## ライセンス
+
+MIT
