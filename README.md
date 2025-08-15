@@ -206,6 +206,7 @@ task --list
 
 ## ドキュメント
 
-- [タスク記述ルール](docs/rules.md)
-- [週次運用ガイド](docs/ops.md)
-- [CLI実装要件](docs/requirement/Gantt生成スクリプト.md)
+- 全体像・目次: `docs/README.md`（本プロジェクトのドキュメント構成と参照先）
+- [タスク記述ルール](docs/開発ルール/ルール.md)
+- [運用ガイド](docs/運用/運用.md)
+- [CLI仕様（Gantt）](docs/仕様/Gantt生成スクリプト.md)

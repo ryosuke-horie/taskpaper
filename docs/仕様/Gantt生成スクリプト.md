@@ -84,3 +84,4 @@ tasks:
 - ソート: `internal/sorter` パッケージで日付順ソート
 - ビルド: `go build -o tp ./cmd/tp`
 - テスト: testscriptを使用したE2Eテスト + ユニットテスト
+
