@@ -1,0 +1,32 @@
+env TZ=UTC
+
+# validate/正常系 - 形式検証の正常動作を確認
+cp rep/kinds.txt kinds.txt
+exec tp validate --in rep/tasks.txt
+stderr '✓ Validation passed: 9 tasks validated successfully'
+
+-- rep/tasks.txt --
+P0:
+- 重要タスク1 @due(2025-08-15) @kind(task) @status(doing)
+- 重要タスク2 @due(2025-08-16) @kind(dev) @status(todo)
+
+P1:
+- 通常タスク1 @due(2025-08-20) @kind(mtg)
+- 通常タスク2 @due(2025-08-22) @kind(doc) @status(todo)
+
+P2:
+- 低優先度タスク @due(2025-08-30) @kind(task)
+
+Backlog:
+- バックログタスク1 @due(2025-09-01) @kind(dev)
+- バックログタスク2 @due(2025-09-05) @kind(task)
+
+Done:
+- 完了タスク1 @due(2025-08-10) @kind(task) @status(done)
+- 完了タスク2 @due(2025-08-12) @kind(mtg) @status(done)
+
+-- rep/kinds.txt --
+task
+dev
+mtg
+doc

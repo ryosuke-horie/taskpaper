@@ -21,12 +21,55 @@
 3) 1on1後は変更点を `tasks.txt` に反映（完了は `@status(done)` 付与し P2 末尾）
 4) バリデーションは当面「バリデーションレポート」プロンプトを使用
 
-CLIツール（Go 1.23 + Cobra）
+## CLIツール（Go 1.23 + Cobra）
+
+### コマンド一覧
 - サブコマンド `gantt`/`validate`/`sort` を持つCLI（`tp`）で生成・検証・ソートを実行
   - `tp gantt`: Ganttチャート生成
   - `tp validate`: タスク形式の検証
   - `tp sort`: @due日付順でタスクをソート
 - Taskfile/Makefile から各コマンドをラップ可能
+
+### ビルドと実行
+```bash
+# ビルド
+task build
+# または
+go build -o tp ./cmd/tp
+
+# 実行例
+./tp validate --in tasks.txt
+./tp gantt --in tasks.txt --out gantt.md --title "Roadmap"
+./tp sort --in tasks.txt --out tasks.txt
+```
+
+## テスト
+
+### テストの実行
+```bash
+# すべてのテストを実行
+task test
+
+# ユニットテストのみ
+task test:unit
+
+# E2Eテストのみ（testscriptベース）
+task test:e2e
+
+# 詳細な出力付き
+task test:verbose
+
+# E2Eテストをウォッチモード で実行
+task test:e2e:watch
+```
+
+### E2Eテスト概要
+`testscript`を使用した統合テストにより、以下を検証:
+- **gantt/最小ケース**: Mermaid形式のGanttチャート生成
+- **validate/正常系**: 正しい形式のタスクファイルのバリデーション
+- **validate/違反ケース**: 形式エラーの検出とエラーメッセージ
+
+テストデータは `cmd/tp/testdata/` に配置されており、`TZ=UTC`で再現性を確保
 
 ## ルールと約束
 - 形式: `docs/rules.md`、`@kind` 値は `kinds.txt` に厳密一致

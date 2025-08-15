@@ -1,0 +1,42 @@
+env TZ=UTC
+
+# gantt/最小ケース - Mermaid生成の基本動作を確認
+cp min/kinds.txt kinds.txt
+exec tp gantt --in min/tasks.txt --out out.mmd --title Test
+cmp out.mmd min/want.mmd
+
+-- min/tasks.txt --
+P0:
+- 緊急タスク @due(2025-08-20) @kind(task)
+
+P1:
+- 通常タスク @due(2025-08-25) @kind(dev)
+
+P2:
+- 低優先度タスク @due(2025-08-30) @kind(mtg)
+
+Backlog:
+- バックログタスク @due(2025-09-05) @kind(doc)
+
+Done:
+- 完了タスク @due(2025-08-10) @kind(task)
+
+-- min/kinds.txt --
+task
+dev
+mtg
+doc
+
+-- min/want.mmd --
+```mermaid
+gantt
+    dateFormat YYYY-MM-DD
+    title Test
+
+    section P0
+    緊急タスク :milestone, 2025-08-20, 0d
+    section P1
+    通常タスク :milestone, 2025-08-25, 0d
+    section P2
+    低優先度タスク :milestone, 2025-08-30, 0d
+```

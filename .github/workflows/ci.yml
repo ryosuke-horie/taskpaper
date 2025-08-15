@@ -42,8 +42,13 @@ jobs:
     - name: Download dependencies
       run: go mod download
     
-    - name: Run tests
-      run: go test -v -race -coverprofile=coverage.out ./...
+    - name: Run unit tests
+      run: go test -v -race -coverprofile=coverage.out ./internal/... ./cmd/tp/cmd
+    
+    - name: Run E2E tests
+      env:
+        TZ: UTC
+      run: go test -v ./cmd/tp -run TestE2E
     
     - name: golangci-lint
       uses: golangci/golangci-lint-action@v6
