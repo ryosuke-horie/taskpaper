@@ -13,10 +13,10 @@
   - validate/違反: `testdata/invalid/{tasks.txt,kinds.txt}` → 非0終了し、エラー一覧が `want.txt` と一致。
 
 ## メインタスク
-- [ ] `testscript` の雛形追加（`cmd/tp`配下にスクリプト/テスト）
-- [ ] gantt/最小ケースのE2E（`out.mmd` vs `want.mmd`）
-- [ ] validate/正常系のE2E（0終了＋成功文言）
-- [ ] validate/違反ケースのE2E（非0終了＋`want.txt`一致）
+- [x] `testscript` の雛形追加（`cmd/tp`配下にスクリプト/テスト）
+- [x] gantt/最小ケースのE2E（`out.mmd` vs `want.mmd`）
+- [x] validate/正常系のE2E（0終了＋成功文言）
+- [x] validate/違反ケースのE2E（非0終了＋`want.txt`一致）
 
 ## 未実装タスク
 
