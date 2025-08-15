@@ -8,15 +8,14 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	os.Exit(testscript.RunMain(m, map[string]func() int{
+	testscript.Main(m, map[string]func(){
 		"tp": MainForTest,
-	}))
+	})
 }
 
-func MainForTest() int {
+func MainForTest() {
 	os.Args = append([]string{"tp"}, os.Args[1:]...)
 	main()
-	return 0
 }
 
 func TestE2E(t *testing.T) {
