@@ -1,4 +1,4 @@
-# golangci-lint configuration
+# golangci-lint v2 configuration
 # https://golangci-lint.run/usage/configuration/
 
 run:
@@ -6,6 +6,7 @@ run:
   tests: true
 
 linters:
+  default: fast  # Use fast linters by default
   enable:
     # Default linters
     - errcheck      # Errcheck is a program for checking for unchecked errors
@@ -27,8 +28,6 @@ linters:
     - nakedret      # Finds naked returns in functions greater than a specified function length
     - prealloc      # Finds slice declarations that could potentially be preallocated
     - copyloopvar   # Checks for loop variables used in parallel tests/goroutines
-
-  disable-all: false
 
 linters-settings:
   gofmt:
