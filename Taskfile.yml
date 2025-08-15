@@ -1,0 +1,31 @@
+version: '3'
+
+tasks:
+  build:
+    desc: Build the tp CLI tool
+    cmds:
+      - go build -o tp ./cmd/tp
+
+  gantt:
+    desc: Generate Gantt chart from tasks.txt
+    cmds:
+      - ./tp gantt --in tasks.txt --out - --title 'Roadmap'
+
+  validate:
+    desc: Validate tasks.txt format
+    cmds:
+      - ./tp validate --in tasks.txt
+
+  all:
+    desc: Validate and generate Gantt chart
+    deps: [validate, gantt]
+
+  clean:
+    desc: Clean build artifacts
+    cmds:
+      - rm -f tp
+
+  test:
+    desc: Run tests
+    cmds:
+      - go test ./...
