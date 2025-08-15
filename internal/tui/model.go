@@ -13,16 +13,17 @@ import (
 	"github.com/fsnotify/fsnotify"
 )
 
+//nolint:govet // fieldalignment警告は意図的に無視
 type Model struct {
-	tasksPath     string
-	tasksContent  string
 	viewport      viewport.Model
 	textarea      textarea.Model
 	watcher       *fsnotify.Watcher
 	err           error
+	tasksPath     string
+	tasksContent  string
+	statusMessage string
 	width         int
 	height        int
-	statusMessage string
 	processing    bool
 }
 
@@ -53,11 +54,11 @@ func NewModel(tasksPath string) (*Model, error) {
 	}
 
 	return &Model{
-		tasksPath:    tasksPath,
-		tasksContent: string(content),
 		viewport:     vp,
 		textarea:     ta,
 		watcher:      watcher,
+		tasksPath:    tasksPath,
+		tasksContent: string(content),
 	}, nil
 }
 
@@ -245,7 +246,7 @@ func (m *Model) sendToClaude(input string) tea.Cmd {
 		}
 
 		// Write the response to tasks.txt
-		if err := os.WriteFile(m.tasksPath, output, 0644); err != nil {
+		if err := os.WriteFile(m.tasksPath, output, 0600); err != nil {
 			return claudeResponseMsg{err: fmt.Errorf("failed to write tasks.txt: %w", err)}
 		}
 

@@ -36,7 +36,7 @@ func runTUI(cmd *cobra.Command, args []string) error {
 	}
 
 	tasksPath := filepath.Join(wd, "tasks.txt")
-	if _, err := os.Stat(tasksPath); os.IsNotExist(err) {
+	if _, statErr := os.Stat(tasksPath); os.IsNotExist(statErr) {
 		return fmt.Errorf("tasks.txt not found in %s", wd)
 	}
 
