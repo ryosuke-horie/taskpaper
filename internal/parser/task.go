@@ -30,7 +30,7 @@ func NewParser(validKinds []string) *Parser {
 }
 
 var (
-	sectionPattern = regexp.MustCompile(`^(P0|P1|P2|Backlog|Routines):$`)
+	sectionPattern = regexp.MustCompile(`^(P0|P1|P2|Backlog|Done):$`)
 	taskPattern    = regexp.MustCompile(`^-\s+(.+)`)
 	tagPattern     = regexp.MustCompile(`@(\w+)(?:\(([^)]*)\))?`)
 )

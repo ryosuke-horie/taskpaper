@@ -22,3 +22,5 @@ Backlog:
 - Devinの公式ベストプラクティスを読み込み要点を整理する @kind(task)
 - dotfilesを作成 @kind(task)
 - coreフロントエンド単体テストについて @kind(minor)
+
+Done:

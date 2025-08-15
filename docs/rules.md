@@ -3,13 +3,14 @@
 ## 基本
 - ファイル: `tasks.txt`（拡張子自由。プレーンテキスト）
 - 表現: TaskPaper風（一行一タスク）
-- セクション: `P0:`, `P1:`, `P2:`, `Backlog:` の4つ
+- セクション: `P0:`, `P1:`, `P2:`, `Backlog:`, `Done:` の5つ
 
 ## タスク行の書式（必須タグあり）
 - タスク名 @due(YYYY-MM-DD) @kind(<KIND>) [任意タグ...]
 
 ### 必須タグ
 - `@due(YYYY-MM-DD)` … 期限（Backlog でも暫定で入れる。未定は入れない→Backlogへ）
+  - **Doneセクションのタスクは完了日を@dueに記載**
 - `@kind(K)` … 固定集合から選択（下記）
 
 ### @kind の固定集合
@@ -33,6 +34,9 @@ P2:
 
 Backlog:
 - 新機能Xの調査 @due(2025-12-31) @kind(research)
+
+Done:
+- 完了したタスクA @due(2025-08-10) @kind(task) @status(done)
 
 ## バリデーション規則
 - 先頭が `- ` の行はタスクとして解釈する
