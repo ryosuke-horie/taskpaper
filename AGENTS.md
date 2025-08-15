@@ -1,15 +1,16 @@
 # Repository Guidelines
 
 ## プロジェクト構成とモジュール
-- ルート: `tasks.txt`（唯一のタスクリスト）、生成物の `dashboard.md` / `agenda.md`、運用概要の `README.md`。
-- `docs/`: 運用手順（`ops.md`）、エージェント用プロンプト（`prompts.md`）、タスク形式と検証ルール（`rulrs.md`）。形式/検証の正は `rulrs.md`。
+- ルート: `agent.md`（企画・目的・要求仕様の起点）、`tasks.txt`（唯一のタスクリスト）、生成物 `dashboard.md` / `agenda.md`、`README.md`（運用概要）。
+- `docs/`: 運用手順（`ops.md`）、エージェント用プロンプト（`prompts.md`）、タスク形式と検証ルール（`rules.md`）。
+  - 備考: 現状ファイル名は `rulrs.md`。将来的に `rules.md` へリネーム予定として扱ってください。
+- `scripts/`: `validate.mjs`、`build-dashboard.mjs`、`build-agenda.mjs` を想定（現段階では未導入）。
 
 ## ビルド・テスト・開発コマンド
-- `make dashboard`: `tasks.txt` を解析し、P0–P2の一覧と `@due` 付きのみのMermaidガントを `dashboard.md` に生成。
-- `make agenda`: 1on1向けに `agenda.md` を生成（Top P0、期限超過、7日以内期限、Blocked）。
-- `make apply`: 会議メモの反映を自動化（`@status(done)` 付与や並び替え）。
-- `make validate`: `docs/rulrs.md` に基づき `tasks.txt` を検証。違反があればCIで失敗。
-補足: Makefile が無い場合は、CIの等価スクリプトを使うか `docs/prompts.md` のプロンプトを直接実行してください。
+- 生成（推奨）: `docs/prompts.md` のプロンプトを用い、Codex に `dashboard.md` / `agenda.md` の生成を依頼。
+- `make dashboard` / `make agenda`: Makefile がある場合の短縮形。無い場合は上記プロンプトを使用。
+- 反映: `make apply`（存在する場合）。無い場合は会議メモをもとにプロンプト経由で `tasks.txt` を更新。
+- 検証: 当面は「バリデーションレポート」プロンプトを使用。将来的に `scripts/validate.mjs` と `make validate` に移行。
 
 ## コーディング規約・命名
 - Markdown: ATX見出し（`#`）、簡潔なセクション、約100桁で改行。ファイル名は小文字kebab-case（例: `ops.md`）。
@@ -17,8 +18,9 @@
 - 運用: `P0` は最大5件。完了は削除せず `@status(done)` を付けて `P2` 末尾へ移動。
 
 ## テスト方針
-- `make validate` をローカル/PRで実行し必ず通過させる。違反例: `@due`/`@kind` 欠落、日付形式不正、セクション外のタスク行。
-- ルール変更時は `docs/rulrs.md` を更新し、例を追加。ワークフローが変わる場合は `docs/ops.md` も更新。
+- 直近: `docs/prompts.md` の「バリデーションレポート」で `tasks.txt` を検証。違反例: `@due`/`@kind` 欠落、日付形式不正、セクション外のタスク行。
+- 将来: 自動検証は `scripts/validate.mjs` → `make validate` → CI に統合。
+- ルール変更時は `docs/rules.md`（現状 `rulrs.md`）を更新し、例も追加。ワークフロー変更は `docs/ops.md` を更新。
 
 ## コミット・PRガイドライン
 - Conventional Commits を採用: `feat:`, `fix:`, `docs:`, `chore:`（scope任意）。例: `feat: agenda に blocked セクションを追加`。
