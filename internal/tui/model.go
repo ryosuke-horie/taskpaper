@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"unicode"
 
 	"github.com/charmbracelet/bubbles/spinner"
 	"github.com/charmbracelet/bubbles/textarea"
@@ -366,40 +367,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	// Check if user typed "/" at the beginning of a line in edit mode
 	if m.editMode && !m.commandInput.IsActive() {
 		newValue := m.textarea.Value()
-		if oldValue != newValue && len(newValue) > 0 {
-			// Check if the last character typed is "/" and it's at the start of a line
-			lines := strings.Split(newValue, "\n")
-			cursorLine := 0
-			cursorPosInLine := 0
-			tempPos := 0
-
-			// Find current cursor position
-			for i, line := range lines {
-				if tempPos+len(line) >= len(newValue) {
-					cursorLine = i
-					cursorPosInLine = len(newValue) - tempPos
-					break
-				}
-				tempPos += len(line) + 1
-			}
-
-			// Check if current line starts with "/" and cursor is right after it
-			if cursorLine < len(lines) && len(lines[cursorLine]) > 0 &&
-				lines[cursorLine][0] == '/' && cursorPosInLine == 1 {
-				// Remove the "/" from the textarea
-				lines[cursorLine] = lines[cursorLine][1:]
-				m.textarea.SetValue(strings.Join(lines, "\n"))
-
-				// Save cursor position and activate command mode
-				m.savedCursorPos = len(strings.Join(lines[:cursorLine], "\n"))
-				if cursorLine > 0 {
-					m.savedCursorPos += cursorLine // Add newline characters
-				}
-
-				m.commandInput.Activate()
-				m.textarea.Blur()
-				m.statusMessage = "コマンドモード: コマンドを入力してください"
-			}
+		if m.shouldActivateCommandMode(oldValue, newValue) {
+			// Remove the "/" and activate command mode
+			m.textarea.SetValue(oldValue) // Revert to previous value without the "/"
+			m.commandInput.Activate()
+			m.textarea.Blur()
+			m.statusMessage = "コマンドモード: コマンドを入力してください"
 		}
 	}
 
@@ -670,13 +643,27 @@ func (m *Model) sendToClaude(input string) tea.Cmd {
 			return claudeResponseMsg{err: fmt.Errorf("input too long: max 1000 characters")}
 		}
 
-		// Remove any control characters that could cause issues
+		// Comprehensive input sanitization
 		input = strings.Map(func(r rune) rune {
-			if r == '\n' || r == '\r' || r == '\t' || (r >= 32 && r < 127) || r > 127 {
+			// Allow printable characters, newlines, tabs
+			if r == '\n' || r == '\r' || r == '\t' {
 				return r
 			}
+			// Allow printable ASCII and UTF-8 characters
+			if (r >= 32 && r < 127) || (r > 127 && unicode.IsPrint(r)) {
+				return r
+			}
+			// Remove all control characters and non-printable characters
 			return -1
 		}, input)
+		
+		// Additional validation: prevent command injection attempts
+		if strings.ContainsAny(input, "$`\\") {
+			// Escape potentially dangerous characters
+			input = strings.ReplaceAll(input, "$", "\\$")
+			input = strings.ReplaceAll(input, "`", "\\`")
+			input = strings.ReplaceAll(input, "\\", "\\\\")
+		}
 
 		// Get current content from textarea if in edit mode
 		currentContent := m.tasksContent
@@ -693,9 +680,18 @@ func (m *Model) sendToClaude(input string) tea.Cmd {
 
 更新後のtasks.txt全体を出力してください。説明は不要です。`, input, currentContent)
 
-		// Execute claude command with explicit path (security best practice)
-		cmd := exec.Command("claude", "-p", prompt)
-		cmd.Env = os.Environ() // Use current environment
+		// Execute claude command - check for claude in PATH first
+		claudePath, err := exec.LookPath("claude")
+		if err != nil {
+			return claudeResponseMsg{err: fmt.Errorf("claude command not found in PATH: %w", err)}
+		}
+		
+		cmd := exec.Command(claudePath, "-p", prompt)
+		// Use minimal environment for security
+		cmd.Env = []string{
+			"PATH=" + os.Getenv("PATH"),
+			"HOME=" + os.Getenv("HOME"),
+		}
 		output, err := cmd.Output()
 		if err != nil {
 			return claudeResponseMsg{err: fmt.Errorf("claude command failed: %w", err)}
@@ -887,6 +883,36 @@ func (m *Model) updateSelection(oldCursorPos int) {
 }
 
 // calculateLineNavigation calculates the new cursor position for line navigation
+// shouldActivateCommandMode checks if command mode should be activated
+func (m *Model) shouldActivateCommandMode(oldValue, newValue string) bool {
+	// Check if a new character was added
+	if len(newValue) <= len(oldValue) {
+		return false
+	}
+	
+	// Check if the last change was adding "/" at the beginning of a line
+	// Simple approach: check if new content has a line starting with "/" that wasn't there before
+	oldLines := strings.Split(oldValue, "\n")
+	newLines := strings.Split(newValue, "\n")
+	
+	// Find the changed line
+	for i := 0; i < len(newLines); i++ {
+		if i >= len(oldLines) {
+			// New line added
+			if len(newLines[i]) == 1 && newLines[i] == "/" {
+				return true
+			}
+		} else if oldLines[i] != newLines[i] {
+			// Line changed - check if it's now just "/"
+			if len(oldLines[i]) == 0 && len(newLines[i]) == 1 && newLines[i] == "/" {
+				return true
+			}
+		}
+	}
+	
+	return false
+}
+
 func (m *Model) calculateLineNavigation(content string, moveUp bool) int {
 	lines := strings.Split(content, "\n")
 	currentLine := 0
