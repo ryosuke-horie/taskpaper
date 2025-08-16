@@ -148,4 +148,3 @@ func (s *SelectionState) RenderWithSelection(content string, lineNumbers bool) s
 
 	return result.String()
 }
-
