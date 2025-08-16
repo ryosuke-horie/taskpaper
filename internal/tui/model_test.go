@@ -617,65 +617,6 @@ func TestCursorPositionHandling(t *testing.T) {
 	}
 	defer model.watcher.Close()
 
-	t.Run("getCurrentLine returns last line", func(t *testing.T) {
-		// Set multiline content
-		model.textarea.SetValue("Line 1\nLine 2\nLine 3")
-
-		// getCurrentLine should return the last line (simplified implementation)
-		currentLine := model.getCurrentLine()
-		if currentLine != "Line 3" {
-			t.Errorf("expected getCurrentLine to return 'Line 3', got '%s'", currentLine)
-		}
-	})
-
-	t.Run("getCurrentLine with slash command", func(t *testing.T) {
-		// Set content with a slash command at the end
-		model.textarea.SetValue("P0:\n- Task 1\n/save")
-
-		currentLine := model.getCurrentLine()
-		if currentLine != "/save" {
-			t.Errorf("expected getCurrentLine to return '/save', got '%s'", currentLine)
-		}
-	})
-
-	t.Run("deleteCurrentLine removes last line", func(t *testing.T) {
-		// Set multiline content
-		model.textarea.SetValue("Line 1\nLine 2\nLine 3")
-
-		// Delete current line (last line)
-		model.deleteCurrentLine()
-
-		// Should have removed Line 3
-		expected := "Line 1\nLine 2"
-		if model.textarea.Value() != expected {
-			t.Errorf("expected textarea value to be '%s', got '%s'", expected, model.textarea.Value())
-		}
-	})
-
-	t.Run("deleteCurrentLine with single line", func(t *testing.T) {
-		// Set single line content
-		model.textarea.SetValue("Single line")
-
-		// Delete current line
-		model.deleteCurrentLine()
-
-		// Should result in empty content
-		if model.textarea.Value() != "" {
-			t.Errorf("expected textarea to be empty, got '%s'", model.textarea.Value())
-		}
-	})
-
-	t.Run("deleteCurrentLine with empty content", func(t *testing.T) {
-		// Set empty content
-		model.textarea.SetValue("")
-
-		// Delete current line should handle empty content gracefully
-		model.deleteCurrentLine()
-
-		if model.textarea.Value() != "" {
-			t.Errorf("expected textarea to remain empty, got '%s'", model.textarea.Value())
-		}
-	})
 }
 
 func TestFileWriteErrors(t *testing.T) {

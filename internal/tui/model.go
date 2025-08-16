@@ -51,7 +51,7 @@ func NewModel(tasksPath string) (*Model, error) {
 	}
 
 	ta := textarea.New()
-	ta.Placeholder = "tasks.txtを直接編集... (Ctrl+S: 保存, /: コマンド)"
+	ta.Placeholder = "tasks.txtを直接編集... (Ctrl+S: 保存, Ctrl+C: 終了)"
 	ta.CharLimit = 0 // No limit for direct editing
 	ta.ShowLineNumbers = true
 	ta.SetWidth(80)
@@ -153,26 +153,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 		case tea.KeyEnter:
 			if m.editMode {
-				// In edit mode, check if this is a command
-				currentLine := m.getCurrentLine()
-				if strings.HasPrefix(currentLine, "/") {
-					cmd := strings.TrimSpace(currentLine)
-					if cmd == "/save" {
-						cmds = append(cmds, m.saveFile())
-						m.deleteCurrentLine()
-					} else if strings.HasPrefix(cmd, "/ai ") {
-						prompt := strings.TrimPrefix(cmd, "/ai ")
-						m.processing = true
-						cmds = append(cmds, m.sendToClaude(prompt))
-						cmds = append(cmds, m.spinner.Tick)
-						m.deleteCurrentLine()
-					} else {
-						cmds = append(cmds, m.handleSlashCommand(cmd))
-						m.deleteCurrentLine()
-					}
-					return m, tea.Batch(cmds...)
-				}
-				// Otherwise, let textarea handle the Enter key for newline
+				// In edit mode, let textarea handle Enter for normal editing
+				// Slash commands are not needed in edit mode since we have Ctrl+S for save
+				// and /ai commands can be entered in AI assistant mode
 			} else {
 				// AI assistant mode (not implemented yet)
 				if !msg.Alt {
@@ -337,9 +320,9 @@ func (m Model) View() string {
 			// If there's a custom status message, show it
 			status = m.statusMessage
 		} else if m.hasChanges {
-			status = "編集中 (未保存) | Ctrl+S: 保存 | /ai <prompt>: AI支援 | /exit: 終了"
+			status = "編集中 (未保存) | Ctrl+S: 保存 | Ctrl+C: 終了"
 		} else {
-			status = "編集モード | Ctrl+S: 保存 | /ai <prompt>: AI支援 | /exit: 終了"
+			status = "編集モード | Ctrl+S: 保存 | Ctrl+C: 終了"
 		}
 		statusBar := statusStyle.Width(m.width - BorderPadding).Render(status)
 
@@ -566,34 +549,6 @@ func (m *Model) saveFile() tea.Cmd {
 		m.lastSaved = content
 		m.hasChanges = false
 		return statusMsg("ファイルを保存しました")
-	}
-}
-
-// getCurrentLine gets the current line where the cursor is
-func (m *Model) getCurrentLine() string {
-	content := m.textarea.Value()
-	lines := strings.Split(content, "\n")
-
-	// TODO: In future, integrate with bubbles/textarea cursor position API
-	// Currently returns the last line as a simplified implementation
-	// This is acceptable for slash commands which are typically entered at the end
-	if len(lines) > 0 {
-		return lines[len(lines)-1]
-	}
-	return ""
-}
-
-// deleteCurrentLine removes the current line from the textarea
-func (m *Model) deleteCurrentLine() {
-	content := m.textarea.Value()
-	lines := strings.Split(content, "\n")
-
-	// TODO: In future, integrate with bubbles/textarea cursor position API
-	// Currently removes the last line as a simplified implementation
-	// This is acceptable for slash commands which are typically entered at the end
-	if len(lines) > 0 {
-		lines = lines[:len(lines)-1]
-		m.textarea.SetValue(strings.Join(lines, "\n"))
 	}
 }
 
