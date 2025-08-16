@@ -76,6 +76,7 @@ func TestSelectionState_HasSelection(t *testing.T) {
 func TestSelectionState_GetSelectedText(t *testing.T) {
 	content := "Hello, World!\nThis is a test."
 
+	//nolint:govet // Field alignment not critical for test structs
 	tests := []struct {
 		name     string
 		state    SelectionState
@@ -169,7 +170,7 @@ func TestSelectionState_SetSelection(t *testing.T) {
 
 func TestSelectionState_RenderWithSelection(t *testing.T) {
 	content := "Line 1\nLine 2\nLine 3"
-	
+
 	tests := []struct {
 		name         string
 		state        SelectionState
@@ -221,19 +222,19 @@ func TestSelectionState_RenderWithSelection(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result := tt.state.RenderWithSelection(content, tt.lineNumbers)
-			
+
 			if !tt.expectRender {
 				// Should return original content when no selection
 				assert.Equal(t, content, result)
 			} else {
 				// Should contain some form of rendering
 				assert.NotEmpty(t, result)
-				
+
 				if tt.lineNumbers {
 					// Should contain line numbers
 					assert.Contains(t, result, "1 │")
 				}
-				
+
 				// Check that selection text is preserved
 				if tt.state.HasSelection() {
 					selectedText := tt.state.GetSelectedText(content)
@@ -253,7 +254,7 @@ func TestMinMax(t *testing.T) {
 	assert.Equal(t, 1, min(1, 2))
 	assert.Equal(t, 1, min(2, 1))
 	assert.Equal(t, 1, min(1, 1))
-	
+
 	assert.Equal(t, 2, max(1, 2))
 	assert.Equal(t, 2, max(2, 1))
 	assert.Equal(t, 2, max(2, 2))

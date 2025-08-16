@@ -234,9 +234,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 
 		// Clear selection on normal navigation (without Shift)
-		if m.editMode && !strings.HasPrefix(msg.String(), "shift+") && 
+		if m.editMode && !strings.HasPrefix(msg.String(), "shift+") &&
 			(msg.Type == tea.KeyLeft || msg.Type == tea.KeyRight ||
-			msg.Type == tea.KeyUp || msg.Type == tea.KeyDown) {
+				msg.Type == tea.KeyUp || msg.Type == tea.KeyDown) {
 			if m.selection.HasSelection() {
 				m.selection.Clear()
 			}
