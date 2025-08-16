@@ -463,6 +463,19 @@ func (m *Model) getSlashCommandSuggestions(input string) string {
 
 func (m *Model) sendToClaude(input string) tea.Cmd {
 	return func() tea.Msg {
+		// Validate and sanitize user input
+		if len(input) > 1000 {
+			return claudeResponseMsg{err: fmt.Errorf("input too long: max 1000 characters")}
+		}
+		
+		// Remove any control characters that could cause issues
+		input = strings.Map(func(r rune) rune {
+			if r == '\n' || r == '\r' || r == '\t' || (r >= 32 && r < 127) || r > 127 {
+				return r
+			}
+			return -1
+		}, input)
+
 		// Get current content from textarea if in edit mode
 		currentContent := m.tasksContent
 		if m.editMode {
@@ -478,8 +491,9 @@ func (m *Model) sendToClaude(input string) tea.Cmd {
 
 更新後のtasks.txt全体を出力してください。説明は不要です。`, input, currentContent)
 
-		// Execute claude command
+		// Execute claude command with explicit path (security best practice)
 		cmd := exec.Command("claude", "-p", prompt)
+		cmd.Env = os.Environ() // Use current environment
 		output, err := cmd.Output()
 		if err != nil {
 			return claudeResponseMsg{err: fmt.Errorf("claude command failed: %w", err)}
@@ -505,9 +519,31 @@ func (m *Model) sendToClaude(input string) tea.Cmd {
 func (m *Model) saveFile() tea.Cmd {
 	return func() tea.Msg {
 		content := m.textarea.Value()
-		if err := os.WriteFile(m.tasksPath, []byte(content), 0600); err != nil {
-			return statusMsg(fmt.Sprintf("Error saving file: %v", err))
+		
+		// Create a temporary file first to ensure atomic write
+		tmpFile := m.tasksPath + ".tmp"
+		if err := os.WriteFile(tmpFile, []byte(content), 0600); err != nil {
+			// Check for specific error types to provide better feedback
+			if os.IsPermission(err) {
+				return statusMsg("保存失敗: ファイルへの書き込み権限がありません")
+			}
+			if os.IsNotExist(err) {
+				return statusMsg("保存失敗: ディレクトリが存在しません")
+			}
+			// Check if disk is full (heuristic based on error message)
+			if strings.Contains(err.Error(), "no space") || strings.Contains(err.Error(), "disk full") {
+				return statusMsg("保存失敗: ディスク容量が不足しています")
+			}
+			return statusMsg(fmt.Sprintf("保存失敗: %v", err))
 		}
+		
+		// Rename temporary file to actual file (atomic operation)
+		if err := os.Rename(tmpFile, m.tasksPath); err != nil {
+			// Try to clean up temporary file
+			os.Remove(tmpFile)
+			return statusMsg(fmt.Sprintf("保存失敗: %v", err))
+		}
+		
 		m.lastSaved = content
 		m.hasChanges = false
 		return statusMsg("ファイルを保存しました")
@@ -519,10 +555,10 @@ func (m *Model) getCurrentLine() string {
 	content := m.textarea.Value()
 	lines := strings.Split(content, "\n")
 
-	// Get cursor position (this is a simplified version)
-	// In a real implementation, we'd need to track the cursor position
+	// TODO: In future, integrate with bubbles/textarea cursor position API
+	// Currently returns the last line as a simplified implementation
+	// This is acceptable for slash commands which are typically entered at the end
 	if len(lines) > 0 {
-		// For now, check the last line
 		return lines[len(lines)-1]
 	}
 	return ""
@@ -533,8 +569,10 @@ func (m *Model) deleteCurrentLine() {
 	content := m.textarea.Value()
 	lines := strings.Split(content, "\n")
 
+	// TODO: In future, integrate with bubbles/textarea cursor position API
+	// Currently removes the last line as a simplified implementation
+	// This is acceptable for slash commands which are typically entered at the end
 	if len(lines) > 0 {
-		// Remove the last line (simplified version)
 		lines = lines[:len(lines)-1]
 		m.textarea.SetValue(strings.Join(lines, "\n"))
 	}

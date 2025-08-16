@@ -570,6 +570,211 @@ func TestSlashCommandSuggestions(t *testing.T) {
 	}
 }
 
+func TestCursorPositionHandling(t *testing.T) {
+	// Create a temporary test file
+	tmpDir := t.TempDir()
+	testFile := filepath.Join(tmpDir, "tasks.txt")
+	err := os.WriteFile(testFile, []byte("test"), 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	model, err := NewModel(testFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer model.watcher.Close()
+
+	t.Run("getCurrentLine returns last line", func(t *testing.T) {
+		// Set multiline content
+		model.textarea.SetValue("Line 1\nLine 2\nLine 3")
+		
+		// getCurrentLine should return the last line (simplified implementation)
+		currentLine := model.getCurrentLine()
+		if currentLine != "Line 3" {
+			t.Errorf("expected getCurrentLine to return 'Line 3', got '%s'", currentLine)
+		}
+	})
+
+	t.Run("getCurrentLine with slash command", func(t *testing.T) {
+		// Set content with a slash command at the end
+		model.textarea.SetValue("P0:\n- Task 1\n/save")
+		
+		currentLine := model.getCurrentLine()
+		if currentLine != "/save" {
+			t.Errorf("expected getCurrentLine to return '/save', got '%s'", currentLine)
+		}
+	})
+
+	t.Run("deleteCurrentLine removes last line", func(t *testing.T) {
+		// Set multiline content
+		model.textarea.SetValue("Line 1\nLine 2\nLine 3")
+		
+		// Delete current line (last line)
+		model.deleteCurrentLine()
+		
+		// Should have removed Line 3
+		expected := "Line 1\nLine 2"
+		if model.textarea.Value() != expected {
+			t.Errorf("expected textarea value to be '%s', got '%s'", expected, model.textarea.Value())
+		}
+	})
+
+	t.Run("deleteCurrentLine with single line", func(t *testing.T) {
+		// Set single line content
+		model.textarea.SetValue("Single line")
+		
+		// Delete current line
+		model.deleteCurrentLine()
+		
+		// Should result in empty content
+		if model.textarea.Value() != "" {
+			t.Errorf("expected textarea to be empty, got '%s'", model.textarea.Value())
+		}
+	})
+
+	t.Run("deleteCurrentLine with empty content", func(t *testing.T) {
+		// Set empty content
+		model.textarea.SetValue("")
+		
+		// Delete current line should handle empty content gracefully
+		model.deleteCurrentLine()
+		
+		if model.textarea.Value() != "" {
+			t.Errorf("expected textarea to remain empty, got '%s'", model.textarea.Value())
+		}
+	})
+}
+
+func TestFileWriteErrors(t *testing.T) {
+	// Create a temporary test file
+	tmpDir := t.TempDir()
+	testFile := filepath.Join(tmpDir, "tasks.txt")
+	err := os.WriteFile(testFile, []byte("test"), 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	model, err := NewModel(testFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer model.watcher.Close()
+
+	t.Run("save to read-only directory", func(t *testing.T) {
+		// Create a read-only directory
+		readOnlyDir := filepath.Join(tmpDir, "readonly")
+		os.Mkdir(readOnlyDir, 0755)
+		readOnlyFile := filepath.Join(readOnlyDir, "tasks.txt")
+		os.WriteFile(readOnlyFile, []byte("test"), 0644)
+		// Make directory read-only
+		os.Chmod(readOnlyDir, 0555)
+		defer os.Chmod(readOnlyDir, 0755) // Restore permissions for cleanup
+
+		// Try to save to read-only location
+		model.tasksPath = readOnlyFile
+		model.textarea.SetValue("modified content")
+		
+		cmd := model.saveFile()
+		msg := cmd()
+		
+		if status, ok := msg.(statusMsg); ok {
+			if !strings.Contains(string(status), "保存失敗") {
+				t.Errorf("expected save failure message, got: %s", status)
+			}
+		} else {
+			t.Error("expected statusMsg from save failure")
+		}
+	})
+
+	t.Run("save to non-existent directory", func(t *testing.T) {
+		// Set path to non-existent directory
+		nonExistentPath := filepath.Join(tmpDir, "nonexistent", "subdir", "tasks.txt")
+		model.tasksPath = nonExistentPath
+		model.textarea.SetValue("test content")
+		
+		cmd := model.saveFile()
+		msg := cmd()
+		
+		if status, ok := msg.(statusMsg); ok {
+			if !strings.Contains(string(status), "保存失敗") {
+				t.Errorf("expected save failure for non-existent dir, got: %s", status)
+			}
+		} else {
+			t.Error("expected statusMsg from save failure")
+		}
+	})
+
+	t.Run("successful save updates state", func(t *testing.T) {
+		// Reset to valid path
+		model.tasksPath = testFile
+		model.textarea.SetValue("new content")
+		model.hasChanges = true
+		
+		cmd := model.saveFile()
+		msg := cmd()
+		
+		if status, ok := msg.(statusMsg); ok {
+			if !strings.Contains(string(status), "保存しました") {
+				t.Errorf("expected successful save message, got: %s", status)
+			}
+		} else {
+			t.Error("expected statusMsg from successful save")
+		}
+		
+		// Verify file was actually written
+		content, err := os.ReadFile(testFile)
+		if err != nil {
+			t.Fatalf("failed to read saved file: %v", err)
+		}
+		if string(content) != "new content" {
+			t.Errorf("expected file content 'new content', got '%s'", content)
+		}
+	})
+}
+
+func TestInputSanitization(t *testing.T) {
+	// Create a temporary test file
+	tmpDir := t.TempDir()
+	testFile := filepath.Join(tmpDir, "tasks.txt")
+	err := os.WriteFile(testFile, []byte("test"), 0600)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	model, err := NewModel(testFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer model.watcher.Close()
+
+	t.Run("input too long", func(t *testing.T) {
+		// Create input longer than 1000 characters
+		longInput := strings.Repeat("a", 1001)
+		
+		cmd := model.sendToClaude(longInput)
+		msg := cmd()
+		
+		if response, ok := msg.(claudeResponseMsg); ok {
+			if response.err == nil {
+				t.Error("expected error for too long input")
+			} else if !strings.Contains(response.err.Error(), "too long") {
+				t.Errorf("expected 'too long' error, got: %v", response.err)
+			}
+		} else {
+			t.Error("expected claudeResponseMsg")
+		}
+	})
+
+	t.Run("control characters are sanitized", func(t *testing.T) {
+		// Note: This test would normally check that control characters are removed,
+		// but since sendToClaude executes an external command, we can't easily test
+		// the sanitization without mocking. This is a limitation of the current design.
+		// The test is included for documentation purposes.
+		t.Skip("Cannot test sanitization without mocking external command execution")
+	})
+}
+
 func TestMultilineInput(t *testing.T) {
 	// Create a temporary test file
 	tmpDir := t.TempDir()
