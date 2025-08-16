@@ -39,8 +39,8 @@ type Model struct {
 	height          int
 	processing      bool
 	showSuggestions bool
-	editMode        bool // true: direct edit mode (default), false: AI assistant mode
-	hasChanges      bool // tracks unsaved changes
+	editMode        bool   // true: direct edit mode (default), false: AI assistant mode
+	hasChanges      bool   // tracks unsaved changes
 	lastSaved       string // last saved content for comparison
 }
 
@@ -55,7 +55,7 @@ func NewModel(tasksPath string) (*Model, error) {
 	ta.CharLimit = 0 // No limit for direct editing
 	ta.ShowLineNumbers = true
 	ta.SetWidth(80)
-	ta.SetHeight(25) // Use most of the screen for editing
+	ta.SetHeight(25)             // Use most of the screen for editing
 	ta.SetValue(string(content)) // Load the entire file content
 	ta.Focus()
 
@@ -135,7 +135,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case tea.KeyCtrlC:
 			m.watcher.Close()
 			return m, tea.Quit
-		
+
 		case tea.KeyEsc:
 			// In edit mode, Esc does nothing
 			// In AI mode, Esc could cancel the current input
@@ -143,7 +143,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				m.watcher.Close()
 				return m, tea.Quit
 			}
-			
+
 		case tea.KeyCtrlS:
 			// Save the file (Ctrl+S)
 			if m.editMode {
@@ -251,7 +251,7 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	oldValue := m.textarea.Value()
 	m.textarea, cmd = m.textarea.Update(msg)
 	cmds = append(cmds, cmd)
-	
+
 	// Check if content has changed
 	if m.editMode && oldValue != m.textarea.Value() {
 		m.hasChanges = m.textarea.Value() != m.lastSaved
@@ -387,7 +387,7 @@ func (m Model) watchFile() tea.Cmd {
 
 func (m *Model) handleSlashCommand(input string) tea.Cmd {
 	cmd := strings.ToLower(strings.TrimSpace(input))
-	
+
 	switch {
 	case cmd == "/exit":
 		// Check for unsaved changes
@@ -398,7 +398,7 @@ func (m *Model) handleSlashCommand(input string) tea.Cmd {
 		}
 		m.watcher.Close()
 		return tea.Quit
-		
+
 	case cmd == "/save":
 		if m.editMode {
 			return m.saveFile()
@@ -406,7 +406,7 @@ func (m *Model) handleSlashCommand(input string) tea.Cmd {
 		return func() tea.Msg {
 			return statusMsg("編集モードでのみ使用できます")
 		}
-		
+
 	case cmd == "/reload" || cmd == "/reset":
 		return func() tea.Msg {
 			content, err := os.ReadFile(m.tasksPath)
@@ -423,11 +423,11 @@ func (m *Model) handleSlashCommand(input string) tea.Cmd {
 			}
 			return statusMsg("ファイルを再読み込みしました")
 		}
-		
+
 	case strings.HasPrefix(cmd, "/ai "):
 		// This is handled in the Update function
 		return nil
-		
+
 	default:
 		return func() tea.Msg {
 			return statusMsg(fmt.Sprintf("Unknown command: %s", input))
@@ -468,7 +468,7 @@ func (m *Model) sendToClaude(input string) tea.Cmd {
 		if m.editMode {
 			currentContent = m.textarea.Value()
 		}
-		
+
 		// Build the prompt for Claude
 		prompt := fmt.Sprintf(`以下のtasks.txtファイルを更新してください。
 ユーザーからの指示: %s
@@ -491,7 +491,7 @@ func (m *Model) sendToClaude(input string) tea.Cmd {
 			m.hasChanges = true
 			return claudeResponseMsg{err: nil}
 		}
-		
+
 		// Write the response to tasks.txt
 		if err := os.WriteFile(m.tasksPath, output, 0600); err != nil {
 			return claudeResponseMsg{err: fmt.Errorf("failed to write tasks.txt: %w", err)}
@@ -518,7 +518,7 @@ func (m *Model) saveFile() tea.Cmd {
 func (m *Model) getCurrentLine() string {
 	content := m.textarea.Value()
 	lines := strings.Split(content, "\n")
-	
+
 	// Get cursor position (this is a simplified version)
 	// In a real implementation, we'd need to track the cursor position
 	if len(lines) > 0 {
@@ -532,7 +532,7 @@ func (m *Model) getCurrentLine() string {
 func (m *Model) deleteCurrentLine() {
 	content := m.textarea.Value()
 	lines := strings.Split(content, "\n")
-	
+
 	if len(lines) > 0 {
 		// Remove the last line (simplified version)
 		lines = lines[:len(lines)-1]

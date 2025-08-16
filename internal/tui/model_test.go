@@ -82,6 +82,7 @@ func TestHandleSlashCommand(t *testing.T) {
 	}
 	defer model.watcher.Close()
 
+	//nolint:govet // fieldalignment warning is intentionally ignored for test readability
 	tests := []struct {
 		name       string
 		input      string
@@ -433,7 +434,7 @@ func TestKeyboardInput(t *testing.T) {
 
 	t.Run("Esc behavior based on mode", func(t *testing.T) {
 		msg := tea.KeyMsg{Type: tea.KeyEsc}
-		
+
 		// In edit mode, Esc should not quit
 		model.editMode = true
 		_, cmd := model.Update(msg)
@@ -453,14 +454,14 @@ func TestKeyboardInput(t *testing.T) {
 		model.editMode = true
 		model.hasChanges = true
 		model.textarea.SetValue("modified content")
-		
+
 		msg := tea.KeyMsg{Type: tea.KeyCtrlS}
 		_, cmd := model.Update(msg)
-		
+
 		if cmd == nil {
 			t.Error("expected save command for Ctrl+S in edit mode")
 		}
-		
+
 		// Execute the save command
 		if cmd != nil {
 			saveMsg := cmd()
