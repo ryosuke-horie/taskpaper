@@ -7,3 +7,8 @@ gantt.md
 /tp
 dist/
 bin/
+
+# Editor temporary files
+*.swp
+*.swo
+*~
