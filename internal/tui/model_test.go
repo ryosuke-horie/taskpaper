@@ -93,10 +93,10 @@ func TestSaveKeyboardShortcuts(t *testing.T) {
 		keyMsg := tea.KeyMsg{
 			Type: tea.KeyCtrlS,
 		}
-		
+
 		updatedModel, cmd := model.Update(keyMsg)
 		m := updatedModel.(Model)
-		
+
 		// Execute the command
 		if cmd != nil {
 			msg := cmd()
@@ -123,7 +123,7 @@ func TestSaveKeyboardShortcuts(t *testing.T) {
 				},
 			},
 			{
-				name: "cmd+s string", 
+				name: "cmd+s string",
 				msg: tea.KeyMsg{
 					Type:  tea.KeyRunes,
 					Runes: []rune("cmd+s"),
@@ -136,13 +136,11 @@ func TestSaveKeyboardShortcuts(t *testing.T) {
 				model.editMode = true
 				model.textarea.SetValue("test content for " + tc.name)
 				model.hasChanges = true
-				
+
 				// The Update function should handle these cases
-				_, cmd := model.Update(tc.msg)
-				if cmd == nil && model.editMode {
-					// Command+S variations might not be recognized by all terminals
-					// This is expected behavior
-				}
+				_, _ = model.Update(tc.msg)
+				// Command+S variations might not be recognized by all terminals
+				// This is expected behavior and not a test failure
 			})
 		}
 	})
