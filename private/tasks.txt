@@ -15,7 +15,6 @@ Backlog:
 
 - taskpaperUX改善タスク
 - ドメイン移行 @kind(ヒデズキックHP)
-- AI専任者になった件のブログ執筆 @kind(blog)
 - 道場パスv2設計 @kind(道場パス)
 
 Repeat:
