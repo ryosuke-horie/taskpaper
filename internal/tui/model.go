@@ -44,6 +44,8 @@ type Model struct {
 	lastSaved       string         // last saved content for comparison
 	selection       SelectionState // Text selection state
 	cursorPos       int            // Current cursor position in text
+	commandInput    CommandInput   // Command input field
+	savedCursorPos  int            // Saved cursor position when entering command mode
 }
 
 func NewModel(tasksPath string) (*Model, error) {
@@ -90,6 +92,8 @@ func NewModel(tasksPath string) (*Model, error) {
 		lastSaved:       string(content),
 		selection:       SelectionState{},
 		cursorPos:       0,
+		commandInput:    NewCommandInput(),
+		savedCursorPos:  0,
 	}, nil
 }
 
@@ -133,6 +137,38 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyMsg:
 		if m.processing {
 			return m, nil
+		}
+
+		// Handle command mode
+		if m.commandInput.IsActive() {
+			switch msg.Type {
+			case tea.KeyEnter:
+				// Execute command
+				commandValue := m.commandInput.Value()
+				if commandValue != "" {
+					cmds = append(cmds, m.handleSlashCommand("/" + commandValue))
+				}
+				m.commandInput.Deactivate()
+				m.textarea.Focus()
+				// Restore cursor position
+				m.cursorPos = m.savedCursorPos
+				return m, tea.Batch(cmds...)
+			
+			case tea.KeyEsc:
+				// Cancel command mode
+				m.commandInput.Deactivate()
+				m.textarea.Focus()
+				// Restore cursor position
+				m.cursorPos = m.savedCursorPos
+				m.statusMessage = "コマンドモードをキャンセルしました"
+				return m, nil
+			
+			default:
+				// Update command input
+				cmd := m.commandInput.Update(msg)
+				cmds = append(cmds, cmd)
+				return m, tea.Batch(cmds...)
+			}
 		}
 
 		// Handle Shift+Arrow keys for selection (if supported by terminal)
@@ -327,6 +363,46 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	m.textarea, cmd = m.textarea.Update(msg)
 	cmds = append(cmds, cmd)
 
+	// Check if user typed "/" at the beginning of a line in edit mode
+	if m.editMode && !m.commandInput.IsActive() {
+		newValue := m.textarea.Value()
+		if oldValue != newValue && len(newValue) > 0 {
+			// Check if the last character typed is "/" and it's at the start of a line
+			lines := strings.Split(newValue, "\n")
+			cursorLine := 0
+			cursorPosInLine := 0
+			tempPos := 0
+			
+			// Find current cursor position
+			for i, line := range lines {
+				if tempPos + len(line) >= len(newValue) {
+					cursorLine = i
+					cursorPosInLine = len(newValue) - tempPos
+					break
+				}
+				tempPos += len(line) + 1
+			}
+			
+			// Check if current line starts with "/" and cursor is right after it
+			if cursorLine < len(lines) && len(lines[cursorLine]) > 0 && 
+			   lines[cursorLine][0] == '/' && cursorPosInLine == 1 {
+				// Remove the "/" from the textarea
+				lines[cursorLine] = lines[cursorLine][1:]
+				m.textarea.SetValue(strings.Join(lines, "\n"))
+				
+				// Save cursor position and activate command mode
+				m.savedCursorPos = len(strings.Join(lines[:cursorLine], "\n"))
+				if cursorLine > 0 {
+					m.savedCursorPos += cursorLine // Add newline characters
+				}
+				
+				m.commandInput.Activate()
+				m.textarea.Blur()
+				m.statusMessage = "コマンドモード: コマンドを入力してください"
+			}
+		}
+	}
+
 	// Check if content has changed
 	if m.editMode && oldValue != m.textarea.Value() {
 		m.hasChanges = m.textarea.Value() != m.lastSaved
@@ -382,6 +458,11 @@ func (m Model) View() string {
 		// Full screen editor
 		editorHeight := m.height - 3 // Leave space for status bar
 
+		// If command mode is active, reduce editor height to show command input
+		if m.commandInput.IsActive() {
+			editorHeight -= 3
+		}
+
 		// Render with selection if active
 		var editorContent string
 		if m.selection.HasSelection() {
@@ -396,9 +477,26 @@ func (m Model) View() string {
 			Height(editorHeight).
 			Render(editorContent)
 
+		// Command input (if active)
+		commandView := ""
+		if m.commandInput.IsActive() {
+			commandView = m.commandInput.View()
+			
+			// Show suggestions
+			suggestions := m.commandInput.GetSuggestions()
+			if len(suggestions) > 0 {
+				suggestionsView := RenderSuggestions(suggestions)
+				if suggestionsView != "" {
+					commandView = fmt.Sprintf("%s\n%s", commandView, suggestionsView)
+				}
+			}
+		}
+
 		// Status bar
 		status := ""
-		if m.processing {
+		if m.commandInput.IsActive() {
+			status = "コマンドモード | Enter: 実行 | Esc: キャンセル"
+		} else if m.processing {
 			status = fmt.Sprintf("%s 処理中... Claudeがタスクを更新しています", m.spinner.View())
 		} else if m.statusMessage != "" {
 			// If there's a custom status message, show it
@@ -407,12 +505,15 @@ func (m Model) View() string {
 			selectedTextLength := len(m.selection.GetSelectedText(m.textarea.Value()))
 			status = fmt.Sprintf("選択中: %d文字 | Ctrl+C: コピー | Ctrl+V: 貼り付け", selectedTextLength)
 		} else if m.hasChanges {
-			status = "編集中 (未保存) | Ctrl+S/Cmd+S: 保存 | Ctrl+A: 全選択 | Ctrl+C: 終了"
+			status = "編集中 (未保存) | /: コマンド | Ctrl+S/Cmd+S: 保存 | Ctrl+C: 終了"
 		} else {
-			status = "編集モード | Ctrl+S/Cmd+S: 保存 | Ctrl+A: 全選択 | Ctrl+C: 終了"
+			status = "編集モード | /: コマンド (行頭) | Ctrl+S/Cmd+S: 保存 | Ctrl+C: 終了"
 		}
 		statusBar := statusStyle.Width(m.width - BorderPadding).Render(status)
 
+		if commandView != "" {
+			return fmt.Sprintf("%s\n%s\n%s", editorView, commandView, statusBar)
+		}
 		return fmt.Sprintf("%s\n%s", editorView, statusBar)
 	}
 
@@ -507,8 +608,20 @@ func (m *Model) handleSlashCommand(input string) tea.Cmd {
 		}
 
 	case strings.HasPrefix(cmd, "/ai "):
-		// This is handled in the Update function
-		return nil
+		// Extract the prompt from the command
+		prompt := strings.TrimSpace(strings.TrimPrefix(cmd, "/ai"))
+		if prompt != "" {
+			m.processing = true
+			return tea.Batch(m.sendToClaude(prompt), m.spinner.Tick)
+		}
+		return func() tea.Msg {
+			return statusMsg("AIコマンドにはプロンプトが必要です")
+		}
+
+	case cmd == "/ai":
+		return func() tea.Msg {
+			return statusMsg("使用方法: /ai <プロンプト>")
+		}
 
 	case cmd == "/git":
 		return func() tea.Msg {
