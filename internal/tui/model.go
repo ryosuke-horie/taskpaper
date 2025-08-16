@@ -135,102 +135,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 
-		// Handle Shift+Arrow keys for selection
-		// Note: Bubbletea doesn't directly support Shift modifier detection
-		// We'll use mouse events or implement a workaround
+		// Handle Shift+Arrow keys for selection (if supported by terminal)
 		if m.editMode && strings.HasPrefix(msg.String(), "shift+") {
-			content := m.textarea.Value()
-			oldCursorPos := m.cursorPos
-
-			switch msg.Type {
-			case tea.KeyLeft:
-				if m.cursorPos > 0 {
-					m.cursorPos--
-					if !m.selection.Active {
-						m.selection.Start = oldCursorPos
-						m.selection.End = m.cursorPos
-						m.selection.Active = true
-					} else {
-						m.selection.End = m.cursorPos
-					}
-				}
-				return m, nil
-			case tea.KeyRight:
-				if m.cursorPos < len(content) {
-					m.cursorPos++
-					if !m.selection.Active {
-						m.selection.Start = oldCursorPos
-						m.selection.End = m.cursorPos
-						m.selection.Active = true
-					} else {
-						m.selection.End = m.cursorPos
-					}
-				}
-				return m, nil
-			case tea.KeyUp, tea.KeyDown:
-				// Handle line-based selection
-				lines := strings.Split(content, "\n")
-				currentLine := 0
-				posInLine := 0
-				tempPos := 0
-
-				// Find current line and position
-				for i, line := range lines {
-					if tempPos+len(line) >= m.cursorPos {
-						currentLine = i
-						posInLine = m.cursorPos - tempPos
-						break
-					}
-					tempPos += len(line) + 1 // +1 for newline
-				}
-
-				if msg.Type == tea.KeyUp && currentLine > 0 {
-					// Move to previous line
-					currentLine--
-					prevLineLen := len(lines[currentLine])
-					if posInLine > prevLineLen {
-						posInLine = prevLineLen
-					}
-
-					// Calculate new cursor position
-					m.cursorPos = 0
-					for i := 0; i < currentLine; i++ {
-						m.cursorPos += len(lines[i]) + 1
-					}
-					m.cursorPos += posInLine
-
-					if !m.selection.Active {
-						m.selection.Start = oldCursorPos
-						m.selection.End = m.cursorPos
-						m.selection.Active = true
-					} else {
-						m.selection.End = m.cursorPos
-					}
-				} else if msg.Type == tea.KeyDown && currentLine < len(lines)-1 {
-					// Move to next line
-					currentLine++
-					nextLineLen := len(lines[currentLine])
-					if posInLine > nextLineLen {
-						posInLine = nextLineLen
-					}
-
-					// Calculate new cursor position
-					m.cursorPos = 0
-					for i := 0; i < currentLine; i++ {
-						m.cursorPos += len(lines[i]) + 1
-					}
-					m.cursorPos += posInLine
-
-					if !m.selection.Active {
-						m.selection.Start = oldCursorPos
-						m.selection.End = m.cursorPos
-						m.selection.Active = true
-					} else {
-						m.selection.End = m.cursorPos
-					}
-				}
-				return m, nil
-			}
+			return m.handleShiftArrowSelection(msg)
 		}
 
 		// Clear selection on normal navigation (without Shift)
@@ -821,4 +728,92 @@ func (m *Model) executeGitCommands() tea.Cmd {
 		// Success
 		return gitResponseMsg{err: nil}
 	}
+}
+
+// handleShiftArrowSelection handles text selection with Shift+Arrow keys
+func (m *Model) handleShiftArrowSelection(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
+	content := m.textarea.Value()
+	oldCursorPos := m.cursorPos
+
+	switch msg.Type {
+	case tea.KeyLeft:
+		if m.cursorPos > 0 {
+			m.cursorPos--
+			m.updateSelection(oldCursorPos)
+		}
+		return m, nil
+		
+	case tea.KeyRight:
+		if m.cursorPos < len(content) {
+			m.cursorPos++
+			m.updateSelection(oldCursorPos)
+		}
+		return m, nil
+		
+	case tea.KeyUp, tea.KeyDown:
+		newPos := m.calculateLineNavigation(content, msg.Type == tea.KeyUp)
+		if newPos != m.cursorPos {
+			m.cursorPos = newPos
+			m.updateSelection(oldCursorPos)
+		}
+		return m, nil
+	}
+	
+	return m, nil
+}
+
+// updateSelection updates the selection state based on cursor movement
+func (m *Model) updateSelection(oldCursorPos int) {
+	if !m.selection.Active {
+		m.selection.Start = oldCursorPos
+		m.selection.End = m.cursorPos
+		m.selection.Active = true
+	} else {
+		m.selection.End = m.cursorPos
+	}
+}
+
+// calculateLineNavigation calculates the new cursor position for line navigation
+func (m *Model) calculateLineNavigation(content string, moveUp bool) int {
+	lines := strings.Split(content, "\n")
+	currentLine := 0
+	posInLine := 0
+	tempPos := 0
+
+	// Find current line and position
+	for i, line := range lines {
+		if tempPos+len(line) >= m.cursorPos {
+			currentLine = i
+			posInLine = m.cursorPos - tempPos
+			break
+		}
+		tempPos += len(line) + 1 // +1 for newline
+	}
+
+	if moveUp && currentLine > 0 {
+		// Move to previous line
+		currentLine--
+		prevLineLen := len(lines[currentLine])
+		if posInLine > prevLineLen {
+			posInLine = prevLineLen
+		}
+	} else if !moveUp && currentLine < len(lines)-1 {
+		// Move to next line
+		currentLine++
+		nextLineLen := len(lines[currentLine])
+		if posInLine > nextLineLen {
+			posInLine = nextLineLen
+		}
+	} else {
+		return m.cursorPos // No movement
+	}
+
+	// Calculate new cursor position
+	newPos := 0
+	for i := 0; i < currentLine; i++ {
+		newPos += len(lines[i]) + 1
+	}
+	newPos += posInLine
+	
+	return newPos
 }
