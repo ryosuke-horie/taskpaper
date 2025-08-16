@@ -172,6 +172,16 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case statusMsg:
 		m.statusMessage = string(msg)
+
+	case resetCommandMsg:
+		content, err := os.ReadFile(m.tasksPath)
+		if err != nil {
+			m.statusMessage = fmt.Sprintf("Error reloading: %v", err)
+		} else {
+			m.tasksContent = string(content)
+			m.viewport.SetContent(m.tasksContent)
+			m.statusMessage = "ファイルを再読み込みしました"
+		}
 	}
 
 	// Update textarea
@@ -261,6 +271,7 @@ func (m Model) View() string {
 type fileChangedMsg struct{}
 type claudeResponseMsg struct{ err error }
 type statusMsg string
+type resetCommandMsg struct{}
 
 func (m Model) watchFile() tea.Cmd {
 	return func() tea.Msg {
@@ -283,13 +294,7 @@ func (m *Model) handleSlashCommand(input string) tea.Cmd {
 		return tea.Quit
 	case "/reset":
 		return func() tea.Msg {
-			content, err := os.ReadFile(m.tasksPath)
-			if err != nil {
-				return statusMsg(fmt.Sprintf("Error reloading: %v", err))
-			}
-			m.tasksContent = string(content)
-			m.viewport.SetContent(m.tasksContent)
-			return statusMsg("ファイルを再読み込みしました")
+			return resetCommandMsg{}
 		}
 	default:
 		return func() tea.Msg {

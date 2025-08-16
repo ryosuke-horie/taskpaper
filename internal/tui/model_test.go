@@ -105,12 +105,8 @@ func TestHandleSlashCommand(t *testing.T) {
 					t.Errorf("expected QuitMsg for /exit")
 				}
 			case "/reset":
-				if status, ok := msg.(statusMsg); ok {
-					if !strings.Contains(string(status), "再読み込み") {
-						t.Errorf("expected reload message, got %s", status)
-					}
-				} else {
-					t.Errorf("expected statusMsg for /reset")
+				if _, ok := msg.(resetCommandMsg); !ok {
+					t.Errorf("expected resetCommandMsg for /reset")
 				}
 			default:
 				if status, ok := msg.(statusMsg); ok {
