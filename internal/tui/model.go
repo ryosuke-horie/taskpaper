@@ -742,14 +742,14 @@ func (m *Model) handleShiftArrowSelection(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 			m.updateSelection(oldCursorPos)
 		}
 		return m, nil
-		
+
 	case tea.KeyRight:
 		if m.cursorPos < len(content) {
 			m.cursorPos++
 			m.updateSelection(oldCursorPos)
 		}
 		return m, nil
-		
+
 	case tea.KeyUp, tea.KeyDown:
 		newPos := m.calculateLineNavigation(content, msg.Type == tea.KeyUp)
 		if newPos != m.cursorPos {
@@ -758,7 +758,7 @@ func (m *Model) handleShiftArrowSelection(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 	}
-	
+
 	return m, nil
 }
 
@@ -814,6 +814,6 @@ func (m *Model) calculateLineNavigation(content string, moveUp bool) int {
 		newPos += len(lines[i]) + 1
 	}
 	newPos += posInLine
-	
+
 	return newPos
 }

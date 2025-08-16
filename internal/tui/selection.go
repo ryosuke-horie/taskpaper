@@ -11,8 +11,8 @@ import (
 // Package-level style definitions for optimization
 var (
 	selectionStyle = lipgloss.NewStyle().
-		Background(lipgloss.Color("62")).  // Blue background
-		Foreground(lipgloss.Color("255"))  // White text
+			Background(lipgloss.Color("62")). // Blue background
+			Foreground(lipgloss.Color("255")) // White text
 	normalStyle = lipgloss.NewStyle()
 )
 
