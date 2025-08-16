@@ -467,7 +467,7 @@ func (m *Model) sendToClaude(input string) tea.Cmd {
 		if len(input) > 1000 {
 			return claudeResponseMsg{err: fmt.Errorf("input too long: max 1000 characters")}
 		}
-		
+
 		// Remove any control characters that could cause issues
 		input = strings.Map(func(r rune) rune {
 			if r == '\n' || r == '\r' || r == '\t' || (r >= 32 && r < 127) || r > 127 {
@@ -519,7 +519,7 @@ func (m *Model) sendToClaude(input string) tea.Cmd {
 func (m *Model) saveFile() tea.Cmd {
 	return func() tea.Msg {
 		content := m.textarea.Value()
-		
+
 		// Create a temporary file first to ensure atomic write
 		tmpFile := m.tasksPath + ".tmp"
 		if err := os.WriteFile(tmpFile, []byte(content), 0600); err != nil {
@@ -536,14 +536,14 @@ func (m *Model) saveFile() tea.Cmd {
 			}
 			return statusMsg(fmt.Sprintf("保存失敗: %v", err))
 		}
-		
+
 		// Rename temporary file to actual file (atomic operation)
 		if err := os.Rename(tmpFile, m.tasksPath); err != nil {
 			// Try to clean up temporary file
 			os.Remove(tmpFile)
 			return statusMsg(fmt.Sprintf("保存失敗: %v", err))
 		}
-		
+
 		m.lastSaved = content
 		m.hasChanges = false
 		return statusMsg("ファイルを保存しました")

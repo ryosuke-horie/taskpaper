@@ -588,7 +588,7 @@ func TestCursorPositionHandling(t *testing.T) {
 	t.Run("getCurrentLine returns last line", func(t *testing.T) {
 		// Set multiline content
 		model.textarea.SetValue("Line 1\nLine 2\nLine 3")
-		
+
 		// getCurrentLine should return the last line (simplified implementation)
 		currentLine := model.getCurrentLine()
 		if currentLine != "Line 3" {
@@ -599,7 +599,7 @@ func TestCursorPositionHandling(t *testing.T) {
 	t.Run("getCurrentLine with slash command", func(t *testing.T) {
 		// Set content with a slash command at the end
 		model.textarea.SetValue("P0:\n- Task 1\n/save")
-		
+
 		currentLine := model.getCurrentLine()
 		if currentLine != "/save" {
 			t.Errorf("expected getCurrentLine to return '/save', got '%s'", currentLine)
@@ -609,10 +609,10 @@ func TestCursorPositionHandling(t *testing.T) {
 	t.Run("deleteCurrentLine removes last line", func(t *testing.T) {
 		// Set multiline content
 		model.textarea.SetValue("Line 1\nLine 2\nLine 3")
-		
+
 		// Delete current line (last line)
 		model.deleteCurrentLine()
-		
+
 		// Should have removed Line 3
 		expected := "Line 1\nLine 2"
 		if model.textarea.Value() != expected {
@@ -623,10 +623,10 @@ func TestCursorPositionHandling(t *testing.T) {
 	t.Run("deleteCurrentLine with single line", func(t *testing.T) {
 		// Set single line content
 		model.textarea.SetValue("Single line")
-		
+
 		// Delete current line
 		model.deleteCurrentLine()
-		
+
 		// Should result in empty content
 		if model.textarea.Value() != "" {
 			t.Errorf("expected textarea to be empty, got '%s'", model.textarea.Value())
@@ -636,10 +636,10 @@ func TestCursorPositionHandling(t *testing.T) {
 	t.Run("deleteCurrentLine with empty content", func(t *testing.T) {
 		// Set empty content
 		model.textarea.SetValue("")
-		
+
 		// Delete current line should handle empty content gracefully
 		model.deleteCurrentLine()
-		
+
 		if model.textarea.Value() != "" {
 			t.Errorf("expected textarea to remain empty, got '%s'", model.textarea.Value())
 		}
@@ -664,20 +664,28 @@ func TestFileWriteErrors(t *testing.T) {
 	t.Run("save to read-only directory", func(t *testing.T) {
 		// Create a read-only directory
 		readOnlyDir := filepath.Join(tmpDir, "readonly")
-		os.Mkdir(readOnlyDir, 0755)
+		if err := os.Mkdir(readOnlyDir, 0755); err != nil {
+			t.Fatal(err)
+		}
 		readOnlyFile := filepath.Join(readOnlyDir, "tasks.txt")
-		os.WriteFile(readOnlyFile, []byte("test"), 0644)
+		if err := os.WriteFile(readOnlyFile, []byte("test"), 0644); err != nil {
+			t.Fatal(err)
+		}
 		// Make directory read-only
-		os.Chmod(readOnlyDir, 0555)
-		defer os.Chmod(readOnlyDir, 0755) // Restore permissions for cleanup
+		if err := os.Chmod(readOnlyDir, 0555); err != nil {
+			t.Fatal(err)
+		}
+		defer func() {
+			_ = os.Chmod(readOnlyDir, 0755) // Restore permissions for cleanup, ignore error
+		}()
 
 		// Try to save to read-only location
 		model.tasksPath = readOnlyFile
 		model.textarea.SetValue("modified content")
-		
+
 		cmd := model.saveFile()
 		msg := cmd()
-		
+
 		if status, ok := msg.(statusMsg); ok {
 			if !strings.Contains(string(status), "保存失敗") {
 				t.Errorf("expected save failure message, got: %s", status)
@@ -692,10 +700,10 @@ func TestFileWriteErrors(t *testing.T) {
 		nonExistentPath := filepath.Join(tmpDir, "nonexistent", "subdir", "tasks.txt")
 		model.tasksPath = nonExistentPath
 		model.textarea.SetValue("test content")
-		
+
 		cmd := model.saveFile()
 		msg := cmd()
-		
+
 		if status, ok := msg.(statusMsg); ok {
 			if !strings.Contains(string(status), "保存失敗") {
 				t.Errorf("expected save failure for non-existent dir, got: %s", status)
@@ -710,10 +718,10 @@ func TestFileWriteErrors(t *testing.T) {
 		model.tasksPath = testFile
 		model.textarea.SetValue("new content")
 		model.hasChanges = true
-		
+
 		cmd := model.saveFile()
 		msg := cmd()
-		
+
 		if status, ok := msg.(statusMsg); ok {
 			if !strings.Contains(string(status), "保存しました") {
 				t.Errorf("expected successful save message, got: %s", status)
@@ -721,7 +729,7 @@ func TestFileWriteErrors(t *testing.T) {
 		} else {
 			t.Error("expected statusMsg from successful save")
 		}
-		
+
 		// Verify file was actually written
 		content, err := os.ReadFile(testFile)
 		if err != nil {
@@ -751,10 +759,10 @@ func TestInputSanitization(t *testing.T) {
 	t.Run("input too long", func(t *testing.T) {
 		// Create input longer than 1000 characters
 		longInput := strings.Repeat("a", 1001)
-		
+
 		cmd := model.sendToClaude(longInput)
 		msg := cmd()
-		
+
 		if response, ok := msg.(claudeResponseMsg); ok {
 			if response.err == nil {
 				t.Error("expected error for too long input")
