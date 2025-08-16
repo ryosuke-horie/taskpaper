@@ -250,7 +250,6 @@ func TestSelectionState_RenderWithSelection(t *testing.T) {
 	}
 }
 
-
 func TestSelectionState_MultiLineSelection(t *testing.T) {
 	content := strings.Join([]string{
 		"First line",
