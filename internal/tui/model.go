@@ -656,7 +656,7 @@ func (m *Model) sendToClaude(input string) tea.Cmd {
 			// Remove all control characters and non-printable characters
 			return -1
 		}, input)
-		
+
 		// Additional validation: prevent command injection attempts
 		if strings.ContainsAny(input, "$`\\") {
 			// Escape potentially dangerous characters
@@ -685,7 +685,7 @@ func (m *Model) sendToClaude(input string) tea.Cmd {
 		if err != nil {
 			return claudeResponseMsg{err: fmt.Errorf("claude command not found in PATH: %w", err)}
 		}
-		
+
 		cmd := exec.Command(claudePath, "-p", prompt)
 		// Use minimal environment for security
 		cmd.Env = []string{
@@ -889,12 +889,12 @@ func (m *Model) shouldActivateCommandMode(oldValue, newValue string) bool {
 	if len(newValue) <= len(oldValue) {
 		return false
 	}
-	
+
 	// Check if the last change was adding "/" at the beginning of a line
 	// Simple approach: check if new content has a line starting with "/" that wasn't there before
 	oldLines := strings.Split(oldValue, "\n")
 	newLines := strings.Split(newValue, "\n")
-	
+
 	// Find the changed line
 	for i := 0; i < len(newLines); i++ {
 		if i >= len(oldLines) {
@@ -909,7 +909,7 @@ func (m *Model) shouldActivateCommandMode(oldValue, newValue string) bool {
 			}
 		}
 	}
-	
+
 	return false
 }
 
