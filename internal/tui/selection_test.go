@@ -76,7 +76,8 @@ func TestSelectionState_HasSelection(t *testing.T) {
 func TestSelectionState_GetSelectedText(t *testing.T) {
 	content := "Hello, World!\nThis is a test."
 
-	tests := []struct { //nolint:govet // Field alignment not critical for test structs
+	//nolint:govet // Field alignment not critical for test structs
+	tests := []struct {
 		name     string
 		state    SelectionState
 		expected string
@@ -247,16 +248,6 @@ func TestSelectionState_RenderWithSelection(t *testing.T) {
 			}
 		})
 	}
-}
-
-func TestMinMax(t *testing.T) {
-	assert.Equal(t, 1, min(1, 2))
-	assert.Equal(t, 1, min(2, 1))
-	assert.Equal(t, 1, min(1, 1))
-
-	assert.Equal(t, 2, max(1, 2))
-	assert.Equal(t, 2, max(2, 1))
-	assert.Equal(t, 2, max(2, 2))
 }
 
 func TestSelectionState_MultiLineSelection(t *testing.T) {
