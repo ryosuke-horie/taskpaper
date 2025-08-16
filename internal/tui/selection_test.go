@@ -250,15 +250,6 @@ func TestSelectionState_RenderWithSelection(t *testing.T) {
 	}
 }
 
-func TestMinMax(t *testing.T) {
-	assert.Equal(t, 1, min(1, 2))
-	assert.Equal(t, 1, min(2, 1))
-	assert.Equal(t, 1, min(1, 1))
-
-	assert.Equal(t, 2, max(1, 2))
-	assert.Equal(t, 2, max(2, 1))
-	assert.Equal(t, 2, max(2, 2))
-}
 
 func TestSelectionState_MultiLineSelection(t *testing.T) {
 	content := strings.Join([]string{

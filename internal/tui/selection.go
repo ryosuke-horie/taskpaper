@@ -149,16 +149,3 @@ func (s *SelectionState) RenderWithSelection(content string, lineNumbers bool) s
 	return result.String()
 }
 
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
-}
-
-func max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
-}
