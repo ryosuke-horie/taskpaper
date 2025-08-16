@@ -2,6 +2,7 @@ P0:
 - サブスク入力 @due(2025-08-16) @kind(saifuu)
 - yomimono10件 @due(2025-08-16) @kind(yomimono)
 - TUIのUX改善 @due(2025-08-16) @kind(PUI)
+- blog投稿
 - ブログの要件定義、要件確定 @due(2025-08-23) @kind(ヒデズキックHP)
 - リプレース対応 @due(2025-08-31) @kind(ヒデズキックHP)
 
