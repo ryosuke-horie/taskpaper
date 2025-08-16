@@ -42,6 +42,8 @@ type Model struct {
 	editMode        bool   // true: direct edit mode (default), false: AI assistant mode
 	hasChanges      bool   // tracks unsaved changes
 	lastSaved       string // last saved content for comparison
+	selection       SelectionState // Text selection state
+	cursorPos       int    // Current cursor position in text
 }
 
 func NewModel(tasksPath string) (*Model, error) {
@@ -51,7 +53,7 @@ func NewModel(tasksPath string) (*Model, error) {
 	}
 
 	ta := textarea.New()
-	ta.Placeholder = "tasks.txtを直接編集... (Ctrl+S: 保存, Ctrl+C: 終了)"
+	ta.Placeholder = "tasks.txtを直接編集... (Ctrl+S/Cmd+S: 保存, Ctrl+C: 終了)"
 	ta.CharLimit = 0 // No limit for direct editing
 	ta.ShowLineNumbers = true
 	ta.SetWidth(80)
@@ -86,6 +88,8 @@ func NewModel(tasksPath string) (*Model, error) {
 		editMode:        true, // Default to edit mode
 		hasChanges:      false,
 		lastSaved:       string(content),
+		selection:       SelectionState{},
+		cursorPos:       0,
 	}, nil
 }
 
@@ -131,10 +135,69 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 
+		// Also check for Command+S (which might be sent as a different key sequence on macOS)
+		// Some terminal emulators might send Command+S as Ctrl+S or as a special sequence
+		if m.editMode && (msg.Type == tea.KeyCtrlS || 
+			(msg.String() == "ctrl+s") || 
+			(msg.String() == "cmd+s") || 
+			(msg.String() == "\x13")) { // \x13 is Ctrl+S ASCII code
+			cmds = append(cmds, m.saveFile())
+			return m, tea.Batch(cmds...)
+		}
+
 		switch msg.Type {
 		case tea.KeyCtrlC:
+			// If text is selected, copy it; otherwise quit
+			if m.selection.HasSelection() {
+				err := m.selection.CopyToClipboard(m.textarea.Value())
+				if err != nil {
+					m.statusMessage = "コピーに失敗しました"
+				} else {
+					selectedText := m.selection.GetSelectedText(m.textarea.Value())
+					m.statusMessage = fmt.Sprintf("%d文字をコピーしました", len(selectedText))
+					m.selection.Clear()
+				}
+				return m, nil
+			}
 			m.watcher.Close()
 			return m, tea.Quit
+
+		case tea.KeyCtrlA:
+			// Select all text
+			if m.editMode {
+				m.selection.SelectAll(m.textarea.Value())
+				m.statusMessage = "全テキストを選択しました"
+			}
+			return m, nil
+
+		case tea.KeyCtrlV:
+			// Paste from clipboard
+			if m.editMode {
+				clipboardText, err := PasteFromClipboard()
+				if err != nil {
+					m.statusMessage = "貼り付けに失敗しました"
+				} else if clipboardText != "" {
+					// Insert at current position or replace selection
+					currentValue := m.textarea.Value()
+					if m.selection.HasSelection() {
+						// Replace selection with clipboard content
+						start := min(m.selection.Start, m.selection.End)
+						end := max(m.selection.Start, m.selection.End)
+						newValue := currentValue[:start] + clipboardText + currentValue[end:]
+						m.textarea.SetValue(newValue)
+						m.cursorPos = start + len(clipboardText)
+						m.selection.Clear()
+					} else {
+						// Insert at cursor position
+						newValue := currentValue[:m.cursorPos] + clipboardText + currentValue[m.cursorPos:]
+						m.textarea.SetValue(newValue)
+						m.cursorPos += len(clipboardText)
+					}
+					m.hasChanges = true
+					m.statusMessage = fmt.Sprintf("%d文字を貼り付けました", len(clipboardText))
+				}
+			}
+			return m, nil
 
 		case tea.KeyEsc:
 			// In edit mode, Esc does nothing
@@ -144,12 +207,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, tea.Quit
 			}
 
-		case tea.KeyCtrlS:
-			// Save the file (Ctrl+S)
-			if m.editMode {
-				cmds = append(cmds, m.saveFile())
-			}
-			return m, tea.Batch(cmds...)
 
 		case tea.KeyEnter:
 			if m.editMode {
@@ -260,6 +317,10 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	// Check if content has changed
 	if m.editMode && oldValue != m.textarea.Value() {
 		m.hasChanges = m.textarea.Value() != m.lastSaved
+		// Clear selection when content changes through typing
+		if m.selection.HasSelection() && !m.processing {
+			m.selection.Clear()
+		}
 	}
 
 	// Only do layout optimization in non-edit mode
@@ -307,10 +368,20 @@ func (m Model) View() string {
 	if m.editMode {
 		// Full screen editor
 		editorHeight := m.height - 3 // Leave space for status bar
+		
+		// Render with selection if active
+		var editorContent string
+		if m.selection.HasSelection() {
+			// Use custom rendering with selection highlight
+			editorContent = m.selection.RenderWithSelection(m.textarea.Value(), true)
+		} else {
+			editorContent = m.textarea.View()
+		}
+		
 		editorView := borderStyle.
 			Width(m.width - BorderPadding).
 			Height(editorHeight).
-			Render(m.textarea.View())
+			Render(editorContent)
 
 		// Status bar
 		status := ""
@@ -319,10 +390,16 @@ func (m Model) View() string {
 		} else if m.statusMessage != "" {
 			// If there's a custom status message, show it
 			status = m.statusMessage
+		} else if m.selection.HasSelection() {
+			selectedText := m.selection.GetSelectedText(m.textarea.Value())
+			if len(selectedText) > 30 {
+				selectedText = selectedText[:30] + "..."
+			}
+			status = fmt.Sprintf("選択中: %d文字 | Ctrl+C: コピー | Ctrl+V: 貼り付け", len(m.selection.GetSelectedText(m.textarea.Value())))
 		} else if m.hasChanges {
-			status = "編集中 (未保存) | Ctrl+S: 保存 | Ctrl+C: 終了"
+			status = "編集中 (未保存) | Ctrl+S/Cmd+S: 保存 | Ctrl+A: 全選択 | Ctrl+C: 終了"
 		} else {
-			status = "編集モード | Ctrl+S: 保存 | Ctrl+C: 終了"
+			status = "編集モード | Ctrl+S/Cmd+S: 保存 | Ctrl+A: 全選択 | Ctrl+C: 終了"
 		}
 		statusBar := statusStyle.Width(m.width - BorderPadding).Render(status)
 
