@@ -8,6 +8,14 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
+// Package-level style definitions for optimization
+var (
+	selectionStyle = lipgloss.NewStyle().
+		Background(lipgloss.Color("62")).  // Blue background
+		Foreground(lipgloss.Color("255"))  // White text
+	normalStyle = lipgloss.NewStyle()
+)
+
 // SelectionState manages text selection in the editor
 type SelectionState struct {
 	Start     int  // Start position of selection
@@ -38,7 +46,8 @@ func (s *SelectionState) GetSelectedText(content string) string {
 	start := min(s.Start, s.End)
 	end := max(s.Start, s.End)
 
-	if start < 0 || end > len(content) {
+	// Enhanced boundary checks
+	if start < 0 || end < 0 || start > len(content) || end > len(content) {
 		return ""
 	}
 
@@ -84,13 +93,6 @@ func (s *SelectionState) RenderWithSelection(content string, lineNumbers bool) s
 	if !s.HasSelection() {
 		return content
 	}
-
-	// Selection style
-	selectionStyle := lipgloss.NewStyle().
-		Background(lipgloss.Color("62")). // Blue background
-		Foreground(lipgloss.Color("255")) // White text
-
-	normalStyle := lipgloss.NewStyle()
 
 	start := min(s.Start, s.End)
 	end := max(s.Start, s.End)
