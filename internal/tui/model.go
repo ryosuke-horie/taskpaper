@@ -222,7 +222,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.err != nil {
 			m.statusMessage = fmt.Sprintf("Error: %v", msg.err)
 		} else {
-			m.statusMessage = "タスクを更新しました"
+			if m.editMode {
+				m.statusMessage = "タスクをAIで更新しました（保存してください）"
+			} else {
+				m.statusMessage = "タスクを更新しました"
+			}
+		}
+
+	case gitResponseMsg:
+		m.processing = false
+		if msg.err != nil {
+			m.statusMessage = fmt.Sprintf("Git Error: %v", msg.err)
+		} else {
+			m.statusMessage = "✓ Git操作が完了しました (add/commit/push)"
 		}
 
 	case spinner.TickMsg:
@@ -241,9 +253,19 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.statusMessage = fmt.Sprintf("Error reloading: %v", err)
 		} else {
 			m.tasksContent = string(content)
-			m.viewport.SetContent(m.tasksContent)
+			if m.editMode {
+				m.textarea.SetValue(m.tasksContent)
+				m.hasChanges = false
+				m.lastSaved = m.tasksContent
+			} else {
+				m.viewport.SetContent(m.tasksContent)
+			}
 			m.statusMessage = "ファイルを再読み込みしました"
 		}
+
+	case gitCommandMsg:
+		m.processing = true
+		return m, tea.Batch(m.executeGitCommands(), m.spinner.Tick)
 	}
 
 	// Update textarea
@@ -370,6 +392,8 @@ type fileChangedMsg struct{}
 type claudeResponseMsg struct{ err error }
 type statusMsg string
 type resetCommandMsg struct{}
+type gitCommandMsg struct{}
+type gitResponseMsg struct{ err error }
 
 func (m Model) watchFile() tea.Cmd {
 	return func() tea.Msg {
@@ -409,24 +433,17 @@ func (m *Model) handleSlashCommand(input string) tea.Cmd {
 
 	case cmd == "/reload" || cmd == "/reset":
 		return func() tea.Msg {
-			content, err := os.ReadFile(m.tasksPath)
-			if err != nil {
-				return statusMsg(fmt.Sprintf("Error reloading: %v", err))
-			}
-			m.tasksContent = string(content)
-			if m.editMode {
-				m.textarea.SetValue(m.tasksContent)
-				m.hasChanges = false
-				m.lastSaved = m.tasksContent
-			} else {
-				m.viewport.SetContent(m.tasksContent)
-			}
-			return statusMsg("ファイルを再読み込みしました")
+			return resetCommandMsg{}
 		}
 
 	case strings.HasPrefix(cmd, "/ai "):
 		// This is handled in the Update function
 		return nil
+
+	case cmd == "/git":
+		return func() tea.Msg {
+			return gitCommandMsg{}
+		}
 
 	default:
 		return func() tea.Msg {
@@ -443,7 +460,9 @@ func (m *Model) getSlashCommandSuggestions(input string) string {
 		{"/ai <prompt>", "AI支援でタスク更新"},
 		{"/save", "ファイルを保存"},
 		{"/reload", "ファイルを再読み込み"},
+		{"/reset", "ファイルを再読み込み"},
 		{"/exit", "TUIモードを終了"},
+		{"/git", "Git操作 (add/commit/push)"},
 	}
 
 	var matches []string
@@ -575,5 +594,96 @@ func (m *Model) deleteCurrentLine() {
 	if len(lines) > 0 {
 		lines = lines[:len(lines)-1]
 		m.textarea.SetValue(strings.Join(lines, "\n"))
+	}
+}
+
+func (m *Model) checkGitBranch() (string, error) {
+	branchCmd := exec.Command("git", "branch", "--show-current")
+	branchOutput, err := branchCmd.Output()
+	if err != nil {
+		return "", fmt.Errorf("failed to get current branch: %w", err)
+	}
+
+	currentBranch := strings.TrimSpace(string(branchOutput))
+	if currentBranch != "main" {
+		return currentBranch, fmt.Errorf("mainブランチでのみ実行可能です (現在: %s)", currentBranch)
+	}
+
+	return currentBranch, nil
+}
+
+func (m *Model) checkGitStatus() error {
+	statusCmd := exec.Command("git", "status", "--porcelain", "tasks.txt", "private/tasks.txt")
+	statusOutput, err := statusCmd.Output()
+	if err != nil {
+		return fmt.Errorf("git status failed: %w", err)
+	}
+
+	if len(strings.TrimSpace(string(statusOutput))) == 0 {
+		return fmt.Errorf("コミットする変更がありません")
+	}
+
+	return nil
+}
+
+func (m *Model) executeGitAdd() error {
+	addCmd := exec.Command("git", "add", "tasks.txt", "private/tasks.txt")
+	if err := addCmd.Run(); err != nil {
+		return fmt.Errorf("git add failed: %w", err)
+	}
+	return nil
+}
+
+func (m *Model) executeGitCommit() error {
+	commitMsg := "feat: Update task priorities via TUI /git command"
+	commitCmd := exec.Command("git", "commit", "-m", commitMsg)
+	commitOutput, err := commitCmd.CombinedOutput()
+	if err != nil {
+		// Check if it's because there's nothing to commit (shouldn't happen after status check)
+		if strings.Contains(string(commitOutput), "nothing to commit") {
+			return fmt.Errorf("コミットする変更がありません")
+		}
+		return fmt.Errorf("git commit failed: %w", err)
+	}
+	return nil
+}
+
+func (m *Model) executeGitPush() error {
+	pushCmd := exec.Command("git", "push")
+	if err := pushCmd.Run(); err != nil {
+		return fmt.Errorf("git push failed: %w", err)
+	}
+	return nil
+}
+
+func (m *Model) executeGitCommands() tea.Cmd {
+	return func() tea.Msg {
+		// Check current branch
+		if _, err := m.checkGitBranch(); err != nil {
+			return gitResponseMsg{err: err}
+		}
+
+		// Check if there are changes to commit
+		if err := m.checkGitStatus(); err != nil {
+			return gitResponseMsg{err: err}
+		}
+
+		// Execute git add
+		if err := m.executeGitAdd(); err != nil {
+			return gitResponseMsg{err: err}
+		}
+
+		// Execute git commit
+		if err := m.executeGitCommit(); err != nil {
+			return gitResponseMsg{err: err}
+		}
+
+		// Execute git push
+		if err := m.executeGitPush(); err != nil {
+			return gitResponseMsg{err: err}
+		}
+
+		// Success
+		return gitResponseMsg{err: nil}
 	}
 }

@@ -116,14 +116,21 @@ func TestHandleSlashCommand(t *testing.T) {
 			input:      "/reload",
 			hasChanges: false,
 			expectQuit: false,
-			expectMsg:  "再読み込み",
+			expectMsg:  "",
 		},
 		{
 			name:       "reset command",
 			input:      "/reset",
 			hasChanges: false,
 			expectQuit: false,
-			expectMsg:  "再読み込み",
+			expectMsg:  "",
+		},
+		{
+			name:       "git command",
+			input:      "/git",
+			hasChanges: false,
+			expectQuit: false,
+			expectMsg:  "",
 		},
 		{
 			name:       "unknown command",
@@ -151,17 +158,36 @@ func TestHandleSlashCommand(t *testing.T) {
 			// Execute the command to get the message
 			msg := cmd()
 
-			if tt.expectQuit {
-				if _, ok := msg.(tea.QuitMsg); !ok {
-					t.Errorf("expected QuitMsg for %s", tt.input)
-				}
-			} else if tt.expectMsg != "" {
-				if status, ok := msg.(statusMsg); ok {
-					if !strings.Contains(string(status), tt.expectMsg) {
-						t.Errorf("expected message to contain %q, got %q", tt.expectMsg, status)
+			switch tt.input {
+			case "/exit":
+				if tt.expectQuit {
+					if _, ok := msg.(tea.QuitMsg); !ok {
+						t.Errorf("expected QuitMsg for /exit")
 					}
 				} else {
-					t.Errorf("expected statusMsg for %s", tt.input)
+					if status, ok := msg.(statusMsg); ok {
+						if !strings.Contains(string(status), tt.expectMsg) {
+							t.Errorf("expected message to contain %q, got %q", tt.expectMsg, status)
+						}
+					}
+				}
+			case "/reload", "/reset":
+				if _, ok := msg.(resetCommandMsg); !ok {
+					t.Errorf("expected resetCommandMsg for /reset or /reload")
+				}
+			case "/git":
+				if _, ok := msg.(gitCommandMsg); !ok {
+					t.Errorf("expected gitCommandMsg for /git")
+				}
+			default:
+				if tt.expectMsg != "" {
+					if status, ok := msg.(statusMsg); ok {
+						if !strings.Contains(string(status), tt.expectMsg) {
+							t.Errorf("expected message to contain %q, got %q", tt.expectMsg, status)
+						}
+					} else {
+						t.Errorf("expected statusMsg for %s", tt.input)
+					}
 				}
 			}
 		})
@@ -283,7 +309,7 @@ func TestStatusMessages(t *testing.T) {
 		{
 			name:           "claude response success",
 			msg:            claudeResponseMsg{err: nil},
-			wantStatus:     "タスクを更新しました",
+			wantStatus:     "タスクをAIで更新しました",
 			wantProcessing: false,
 		},
 		{
@@ -515,7 +541,7 @@ func TestSlashCommandSuggestions(t *testing.T) {
 			name:            "slash only",
 			input:           "/",
 			wantSuggestions: true,
-			wantContains:    []string{"/ai", "/save", "/reload", "/exit"},
+			wantContains:    []string{"/ai", "/save", "/reload", "/exit", "/reset", "/git"},
 		},
 		{
 			name:            "partial /e",
@@ -540,6 +566,12 @@ func TestSlashCommandSuggestions(t *testing.T) {
 			input:           "/a",
 			wantSuggestions: true,
 			wantContains:    []string{"/ai"},
+		},
+		{
+			name:            "partial /g",
+			input:           "/g",
+			wantSuggestions: true,
+			wantContains:    []string{"/git"},
 		},
 		{
 			name:            "no slash",
