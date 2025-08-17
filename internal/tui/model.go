@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/charmbracelet/bubbles/spinner"
@@ -337,6 +338,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case statusMsg:
 		m.statusMessage = string(msg)
 
+	case clearStatusMsg:
+		m.statusMessage = ""
+
 	case resetCommandMsg:
 		content, err := os.ReadFile(m.tasksPath)
 		if err != nil {
@@ -538,6 +542,7 @@ type statusMsg string
 type resetCommandMsg struct{}
 type gitCommandMsg struct{}
 type gitResponseMsg struct{ err error }
+type clearStatusMsg struct{}
 
 func (m Model) watchFile() tea.Cmd {
 	return func() tea.Msg {
@@ -744,7 +749,10 @@ func (m *Model) saveFile() tea.Cmd {
 
 		m.lastSaved = content
 		m.hasChanges = false
-		return statusMsg("ファイルを保存しました")
+		return tea.Batch(
+			func() tea.Msg { return statusMsg("ファイルを保存しました") },
+			tea.Tick(5*time.Second, func(time.Time) tea.Msg { return clearStatusMsg{} }),
+		)
 	}
 }
 
