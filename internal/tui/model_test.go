@@ -270,8 +270,8 @@ func TestHandleSlashCommand(t *testing.T) {
 						if len(batch) > 0 {
 							// Execute the first command in the batch (statusMsg)
 							if statusCmd := batch[0]; statusCmd != nil {
-								if msg := statusCmd(); msg != nil {
-									if status, ok := msg.(statusMsg); ok {
+								if statusResult := statusCmd(); statusResult != nil {
+									if status, ok := statusResult.(statusMsg); ok {
 										if !strings.Contains(string(status), tt.expectMsg) {
 											t.Errorf("expected message to contain %q, got %q", tt.expectMsg, status)
 										}
@@ -623,8 +623,8 @@ func TestKeyboardInput(t *testing.T) {
 						}
 						// Execute the first command in the batch (statusMsg)
 						if len(batchMsg) > 0 && batchMsg[0] != nil {
-							if msg := batchMsg[0](); msg != nil {
-								if _, ok := msg.(statusMsg); !ok {
+							if statusResult := batchMsg[0](); statusResult != nil {
+								if _, ok := statusResult.(statusMsg); !ok {
 									t.Error("expected statusMsg from batch save command")
 								}
 							}
@@ -846,8 +846,8 @@ func TestFileWriteErrors(t *testing.T) {
 			if batch := batchFunc(); batch != nil {
 				if batchMsg, ok := batch.(tea.BatchMsg); ok {
 					if len(batchMsg) > 0 && batchMsg[0] != nil {
-						if msg := batchMsg[0](); msg != nil {
-							if status, ok := msg.(statusMsg); ok {
+						if statusResult := batchMsg[0](); statusResult != nil {
+							if status, ok := statusResult.(statusMsg); ok {
 								if !strings.Contains(string(status), "保存しました") {
 									t.Errorf("expected successful save message, got: %s", status)
 								}
