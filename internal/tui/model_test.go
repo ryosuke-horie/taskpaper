@@ -880,6 +880,59 @@ func TestFileWriteErrors(t *testing.T) {
 	})
 }
 
+func TestCleanCodeBlockFormatting(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    string
+		expected string
+	}{
+		{
+			name:     "no code blocks",
+			input:    "P0:\n- Task 1 @due(2025-08-15) @kind(task)",
+			expected: "P0:\n- Task 1 @due(2025-08-15) @kind(task)",
+		},
+		{
+			name:     "simple code block",
+			input:    "```\nP0:\n- Task 1 @due(2025-08-15) @kind(task)\n```",
+			expected: "P0:\n- Task 1 @due(2025-08-15) @kind(task)",
+		},
+		{
+			name:     "code block with language",
+			input:    "```taskpaper\nP0:\n- Task 1 @due(2025-08-15) @kind(task)\n```",
+			expected: "P0:\n- Task 1 @due(2025-08-15) @kind(task)",
+		},
+		{
+			name:     "code block with text language",
+			input:    "```text\nP0:\n- Task 1 @due(2025-08-15) @kind(task)\n```",
+			expected: "P0:\n- Task 1 @due(2025-08-15) @kind(task)",
+		},
+		{
+			name:     "multiple lines with code block",
+			input:    "```\nP0:\n- Task 1 @due(2025-08-15) @kind(task)\nP1:\n- Task 2 @due(2025-08-16) @kind(bug)\n```",
+			expected: "P0:\n- Task 1 @due(2025-08-15) @kind(task)\nP1:\n- Task 2 @due(2025-08-16) @kind(bug)",
+		},
+		{
+			name:     "text before and after code block",
+			input:    "Here is the output:\n```\nP0:\n- Task 1 @due(2025-08-15) @kind(task)\n```\nEnd of output",
+			expected: "Here is the output:\nP0:\n- Task 1 @due(2025-08-15) @kind(task)\nEnd of output",
+		},
+		{
+			name:     "nested code blocks (edge case)",
+			input:    "```\n```\nP0:\n- Task 1 @due(2025-08-15) @kind(task)\n```\n```",
+			expected: "P0:\n- Task 1 @due(2025-08-15) @kind(task)",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			result := cleanCodeBlockFormatting(tt.input)
+			if result != tt.expected {
+				t.Errorf("cleanCodeBlockFormatting(%q) = %q, want %q", tt.input, result, tt.expected)
+			}
+		})
+	}
+}
+
 func TestInputSanitization(t *testing.T) {
 	// Create a temporary test file
 	tmpDir := t.TempDir()
