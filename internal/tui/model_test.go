@@ -258,6 +258,47 @@ func TestHandleSlashCommand(t *testing.T) {
 				if _, ok := msg.(gitCommandMsg); !ok {
 					t.Errorf("expected gitCommandMsg for /git")
 				}
+			case "/save":
+				// For /save, saveFile() returns tea.Batch which is a tea.Cmd
+				// When we execute it, we get another tea.Cmd (the batch itself)
+				// We need to execute that to get the BatchMsg
+				if batchFunc, ok := msg.(tea.Cmd); ok && batchFunc != nil {
+					// Execute the batch function to get the actual BatchMsg
+					batchMsg := batchFunc()
+					if batch, ok := batchMsg.(tea.BatchMsg); ok {
+						// The batch contains statusMsg and timer
+						if len(batch) > 0 {
+							// Execute the first command in the batch (statusMsg)
+							if statusCmd := batch[0]; statusCmd != nil {
+								if msg := statusCmd(); msg != nil {
+									if status, ok := msg.(statusMsg); ok {
+										if !strings.Contains(string(status), tt.expectMsg) {
+											t.Errorf("expected message to contain %q, got %q", tt.expectMsg, status)
+										}
+									} else {
+										t.Errorf("expected statusMsg from batch for %s", tt.input)
+									}
+								}
+							}
+						}
+					} else {
+						// Fallback: maybe it's directly a statusMsg (for error cases)
+						if status, ok := msg.(statusMsg); ok {
+							if !strings.Contains(string(status), tt.expectMsg) {
+								t.Errorf("expected message to contain %q, got %q", tt.expectMsg, status)
+							}
+						} else {
+							t.Errorf("expected BatchMsg from batch command for %s, got %T", tt.input, batchMsg)
+						}
+					}
+				} else if status, ok := msg.(statusMsg); ok {
+					// Direct statusMsg (error case)
+					if !strings.Contains(string(status), tt.expectMsg) {
+						t.Errorf("expected message to contain %q, got %q", tt.expectMsg, status)
+					}
+				} else {
+					t.Errorf("expected tea.Cmd or statusMsg for %s, got %T", tt.input, msg)
+				}
 			default:
 				if tt.expectMsg != "" {
 					if status, ok := msg.(statusMsg); ok {
@@ -568,10 +609,33 @@ func TestKeyboardInput(t *testing.T) {
 		}
 
 		// Execute the save command
+		// The cmd is a tea.Batch which when executed returns a tea.Cmd
 		if cmd != nil {
-			saveMsg := cmd()
-			if _, ok := saveMsg.(statusMsg); !ok {
-				t.Error("expected statusMsg from save command")
+			// Execute the batch to get another tea.Cmd
+			batchCmd := cmd()
+			if batchFunc, ok := batchCmd.(tea.Cmd); ok && batchFunc != nil {
+				// Execute to get the BatchMsg
+				if batch := batchFunc(); batch != nil {
+					if batchMsg, ok := batch.(tea.BatchMsg); ok {
+						// The batch contains statusMsg and timer
+						if len(batchMsg) == 0 {
+							t.Error("expected non-empty batch from save command")
+						}
+						// Execute the first command in the batch (statusMsg)
+						if len(batchMsg) > 0 && batchMsg[0] != nil {
+							if msg := batchMsg[0](); msg != nil {
+								if _, ok := msg.(statusMsg); !ok {
+									t.Error("expected statusMsg from batch save command")
+								}
+							}
+						}
+					} else {
+						t.Errorf("expected BatchMsg from batch, got %T", batch)
+					}
+				}
+			} else if _, ok := batchCmd.(statusMsg); !ok {
+				// Direct statusMsg for error cases
+				t.Error("expected tea.Cmd or statusMsg from save command")
 			}
 		}
 	})
@@ -738,6 +802,7 @@ func TestFileWriteErrors(t *testing.T) {
 		cmd := model.saveFile()
 		msg := cmd()
 
+		// saveFile now returns BatchMsg for successful saves, but statusMsg for failures
 		if status, ok := msg.(statusMsg); ok {
 			if !strings.Contains(string(status), "保存失敗") {
 				t.Errorf("expected save failure message, got: %s", status)
@@ -774,12 +839,34 @@ func TestFileWriteErrors(t *testing.T) {
 		cmd := model.saveFile()
 		msg := cmd()
 
-		if status, ok := msg.(statusMsg); ok {
+		// For successful saves, saveFile returns tea.Batch which is a tea.Cmd
+		// When executed, it returns another tea.Cmd
+		if batchFunc, ok := msg.(tea.Cmd); ok && batchFunc != nil {
+			// Execute to get the BatchMsg
+			if batch := batchFunc(); batch != nil {
+				if batchMsg, ok := batch.(tea.BatchMsg); ok {
+					if len(batchMsg) > 0 && batchMsg[0] != nil {
+						if msg := batchMsg[0](); msg != nil {
+							if status, ok := msg.(statusMsg); ok {
+								if !strings.Contains(string(status), "保存しました") {
+									t.Errorf("expected successful save message, got: %s", status)
+								}
+							} else {
+								t.Error("expected statusMsg from batch")
+							}
+						}
+					}
+				} else {
+					t.Errorf("expected BatchMsg from batch, got %T", batch)
+				}
+			}
+		} else if status, ok := msg.(statusMsg); ok {
+			// Direct statusMsg (shouldn't happen for success, but keeping for safety)
 			if !strings.Contains(string(status), "保存しました") {
 				t.Errorf("expected successful save message, got: %s", status)
 			}
 		} else {
-			t.Error("expected statusMsg from successful save")
+			t.Errorf("expected tea.Cmd or statusMsg from successful save, got %T", msg)
 		}
 
 		// Verify file was actually written
