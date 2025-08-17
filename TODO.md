@@ -6,7 +6,7 @@
   - 運用の対象範囲（個人利用・非公開）
   - 更新トリガ（仕様変更／振る舞い変更／ルール変更／運用変更）
   - 週次フロー（P0上限・期日更新・生成物の扱い・反映手順）
-  - CLI/TUIの使用手順（work/private の選択、書き込み系の流れ）
+  - CLI/TUIの使用手順（書き込み系の流れ）
   - Docs限定クローズドレビュー運用（観点・承認条件）
   - CI方針（`docs/**` 変更時のみ起動、チェック最小化）
   - 参照整備（`docs/README.md` と相互リンク）
@@ -101,4 +101,4 @@ TUIインターフェースでtasks.txtを直接編集可能にする。デフ�
 - 既存実装: `cmd/tp/cmd/tui.go`, `internal/tui/model.go`
 - 要件定義: `docs/requirement/TUI.md`
 - タスク形式: `docs/rules.md`
-- kinds定義: `kinds.txt`, `private/kinds.txt`
+- kinds定義: `kinds.txt`

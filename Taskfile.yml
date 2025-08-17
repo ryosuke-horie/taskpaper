@@ -17,60 +17,27 @@ tasks:
     cmds:
       - golangci-lint run
 
-  # Work scope tasks
-  work:validate:
-    desc: Validate work tasks
+  # Main tasks
+  validate:
+    desc: Validate tasks
     cmds:
-      - ./tp work validate
+      - ./tp validate
 
-  work:gantt:
-    desc: Generate work Gantt chart
+  gantt:
+    desc: Generate Gantt chart
     cmds:
-      - ./tp work gantt --out - --title 'Work Roadmap'
+      - ./tp gantt --out - --title 'Task Roadmap'
 
-  work:sort:
-    desc: Sort work tasks by due date
+  sort:
+    desc: Sort tasks by due date
     cmds:
-      - ./tp work sort
+      - ./tp sort
 
-  work:tui:
-    desc: Start TUI for work tasks
+  # TUI task
+  tui:
+    desc: Start TUI for tasks
     cmds:
-      - ./tp work tui
-
-  # Private scope tasks
-  private:validate:
-    desc: Validate private tasks
-    cmds:
-      - ./tp private validate
-
-  private:gantt:
-    desc: Generate private Gantt chart
-    cmds:
-      - ./tp private gantt --out private/gantt.md --title 'Private Tasks'
-
-  private:sort:
-    desc: Sort private tasks by due date
-    cmds:
-      - ./tp private sort
-
-  private:tui:
-    desc: Start TUI for private tasks
-    cmds:
-      - ./tp private tui
-
-  # Convenience tasks
-  validate:all:
-    desc: Validate both work and private tasks
-    cmds:
-      - task: work:validate
-      - task: private:validate
-
-  gantt:all:
-    desc: Generate Gantt charts for both scopes
-    cmds:
-      - task: work:gantt
-      - task: private:gantt
+      - ./tp tui
 
   # Clean tasks
   clean:
@@ -78,4 +45,3 @@ tasks:
     cmds:
       - rm -f tp
       - rm -f gantt.md
-      - rm -f private/gantt.md
