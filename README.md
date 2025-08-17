@@ -47,18 +47,18 @@ tp validate --in my-tasks.txt
 
 ### work/privateスコープ分離
 
-仕事用とプライベート用のタスクを分離して管理できます：
+タスク管理の基本コマンド：
 
 ```bash
-# workスコープ（デフォルト）
+# デフォルトコマンド
+tp validate                    # ./tasks.txtを検証
+tp gantt --out -               # Ganttチャート生成
+tp sort                        # タスクをソート
+
+# workスコープ明示
 tp work validate               # ./tasks.txtを検証
 tp work gantt --out -          # workタスクのGanttチャート生成
 tp work sort                   # workタスクをソート
-
-# privateスコープ
-tp private validate             # ./private/tasks.txtを検証
-tp private gantt --out -        # privateタスクのGanttチャート生成
-tp private sort                 # privateタスクをソート
 ```
 
 ### Ganttチャート生成

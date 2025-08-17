@@ -38,39 +38,16 @@ tasks:
     cmds:
       - ./tp work tui
 
-  # Private scope tasks
-  private:validate:
-    desc: Validate private tasks
-    cmds:
-      - ./tp private validate
-
-  private:gantt:
-    desc: Generate private Gantt chart
-    cmds:
-      - ./tp private gantt --out private/gantt.md --title 'Private Tasks'
-
-  private:sort:
-    desc: Sort private tasks by due date
-    cmds:
-      - ./tp private sort
-
-  private:tui:
-    desc: Start TUI for private tasks
-    cmds:
-      - ./tp private tui
-
   # Convenience tasks
   validate:all:
-    desc: Validate both work and private tasks
+    desc: Validate work tasks
     cmds:
       - task: work:validate
-      - task: private:validate
 
   gantt:all:
-    desc: Generate Gantt charts for both scopes
+    desc: Generate Gantt chart for work scope
     cmds:
       - task: work:gantt
-      - task: private:gantt
 
   # Clean tasks
   clean:
@@ -78,4 +55,3 @@ tasks:
     cmds:
       - rm -f tp
       - rm -f gantt.md
-      - rm -f private/gantt.md

@@ -19,7 +19,7 @@
 - ガイド類は作らず、仕様・設計・運用を分離して最小集合で管理
 
 ## プロジェクトの全体像
-- ソース・オブ・トゥルース: `tasks.txt`（work）と `private/tasks.txt`（private）
-- 種別集合: 各スコープ直下の `kinds.txt`（フォールバック禁止）
-- CLI の中核: `tp {validate|gantt|sort|tui}` および `tp {work|private} <subcmd>`
+- ソース・オブ・トゥルース: `tasks.txt`
+- 種別集合: `kinds.txt`（フォールバック禁止）
+- CLI の中核: `tp {validate|gantt|sort|tui}` および `tp work <subcmd>`
 

@@ -764,7 +764,7 @@ func (m *Model) checkGitBranch() (string, error) {
 }
 
 func (m *Model) checkGitStatus() error {
-	statusCmd := exec.Command("git", "status", "--porcelain", "tasks.txt", "private/tasks.txt")
+	statusCmd := exec.Command("git", "status", "--porcelain", "tasks.txt")
 	statusOutput, err := statusCmd.Output()
 	if err != nil {
 		return fmt.Errorf("git status failed: %w", err)
@@ -778,7 +778,7 @@ func (m *Model) checkGitStatus() error {
 }
 
 func (m *Model) executeGitAdd() error {
-	addCmd := exec.Command("git", "add", "tasks.txt", "private/tasks.txt")
+	addCmd := exec.Command("git", "add", "tasks.txt")
 	if err := addCmd.Run(); err != nil {
 		return fmt.Errorf("git add failed: %w", err)
 	}

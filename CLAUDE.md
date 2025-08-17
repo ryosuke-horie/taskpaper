@@ -8,18 +8,12 @@ TaskPaper形式のタスク管理システム。`tasks.txt`を中心に優先度
 
 ## 重要なファイル構成
 
-### workスコープ（デフォルト）
 - **`tasks.txt`**: メインのタスク管理ファイル（TaskPaper形式）
 - **`kinds.txt`**: `@kind`タグで使用可能な値の定義（厳密一致必須）
-
-### privateスコープ
-- **`private/tasks.txt`**: プライベートタスク管理ファイル
-- **`private/kinds.txt`**: プライベート用kinds定義
 
 ### ドキュメント
 - **`docs/rules.md`**: タスク記述形式の詳細ルール
 - **`docs/requirement/Gantt生成スクリプト.md`**: Go CLI（Cobra）の実装要件
-- **`docs/requirement/private-scope.md`**: work/privateスコープ分離仕様
 
 ## タスク記述ルール
 
@@ -44,15 +38,14 @@ Done:
 
 ### Go CLI（tp）
 ```bash
-# workスコープ（デフォルト）
+# 基本コマンド
 tp validate                      # tasks.txtを検証
 tp gantt --out - --title 'Work'  # Gantt生成
 tp sort                          # ソート
 
-# work/privateスコープ明示
+# workスコープ明示
 tp work validate                 # workスコープ
-tp private validate              # privateスコープ
-tp private gantt --out -         # privateのGantt
+tp work gantt --out -            # workのGantt
 
 # ビルド
 go build -o tp ./cmd/tp
