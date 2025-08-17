@@ -702,15 +702,18 @@ func (m *Model) sendToClaude(input string) tea.Cmd {
 			return claudeResponseMsg{err: fmt.Errorf("claude command failed: %w", err)}
 		}
 
+		// Clean the output: remove markdown code block formatting if present
+		cleanedOutput := cleanCodeBlockFormatting(string(output))
+
 		// In edit mode, update the textarea instead of directly writing to file
 		if m.editMode {
-			m.textarea.SetValue(string(output))
+			m.textarea.SetValue(cleanedOutput)
 			m.hasChanges = true
 			return claudeResponseMsg{err: nil}
 		}
 
 		// Write the response to tasks.txt
-		if err := os.WriteFile(m.tasksPath, output, 0600); err != nil {
+		if err := os.WriteFile(m.tasksPath, []byte(cleanedOutput), 0600); err != nil {
 			return claudeResponseMsg{err: fmt.Errorf("failed to write tasks.txt: %w", err)}
 		}
 
@@ -919,6 +922,35 @@ func (m *Model) shouldActivateCommandMode(oldValue, newValue string) bool {
 	}
 
 	return false
+}
+
+// cleanCodeBlockFormatting removes markdown code block formatting from the input string
+// It handles both ```language and ``` style blocks
+func cleanCodeBlockFormatting(input string) string {
+	lines := strings.Split(input, "\n")
+	var cleanedLines []string
+	inCodeBlock := false
+
+	for _, line := range lines {
+		trimmedLine := strings.TrimSpace(line)
+
+		// Check if this line starts or ends a code block
+		if strings.HasPrefix(trimmedLine, "```") {
+			inCodeBlock = !inCodeBlock
+			// Skip lines that are just code block markers
+			if trimmedLine == "```" || strings.HasPrefix(trimmedLine, "```text") || strings.HasPrefix(trimmedLine, "```taskpaper") {
+				continue
+			}
+		} else {
+			// Include all other lines
+			cleanedLines = append(cleanedLines, line)
+		}
+	}
+
+	result := strings.Join(cleanedLines, "\n")
+	// Remove any leading/trailing whitespace that may have been introduced
+	result = strings.TrimSpace(result)
+	return result
 }
 
 func (m *Model) calculateLineNavigation(content string, moveUp bool) int {
