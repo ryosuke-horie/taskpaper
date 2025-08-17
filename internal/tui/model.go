@@ -937,10 +937,8 @@ func cleanCodeBlockFormatting(input string) string {
 		// Check if this line starts or ends a code block
 		if strings.HasPrefix(trimmedLine, "```") {
 			inCodeBlock = !inCodeBlock
-			// Skip lines that are just code block markers
-			if trimmedLine == "```" || strings.HasPrefix(trimmedLine, "```text") || strings.HasPrefix(trimmedLine, "```taskpaper") {
-				continue
-			}
+			// Skip code block markers (```， ```text， ```taskpaper, etc.)
+			continue
 		} else {
 			// Include all other lines
 			cleanedLines = append(cleanedLines, line)
