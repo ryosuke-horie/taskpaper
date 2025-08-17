@@ -17,42 +17,27 @@ tasks:
     cmds:
       - golangci-lint run
 
-  # Work scope tasks
-  work:validate:
-    desc: Validate work tasks
+  # Main tasks
+  validate:
+    desc: Validate tasks
     cmds:
-      - ./tp work validate
+      - ./tp validate
 
-  work:gantt:
-    desc: Generate work Gantt chart
+  gantt:
+    desc: Generate Gantt chart
     cmds:
-      - ./tp work gantt --out - --title 'Work Roadmap'
+      - ./tp gantt --out - --title 'Task Roadmap'
 
-  work:sort:
-    desc: Sort work tasks by due date
+  sort:
+    desc: Sort tasks by due date
     cmds:
-      - ./tp work sort
+      - ./tp sort
 
-  work:tui:
-    desc: Start TUI for work tasks
-    cmds:
-      - ./tp work tui
-
-  # Convenience tasks
+  # TUI task
   tui:
-    desc: Start TUI for work tasks
+    desc: Start TUI for tasks
     cmds:
-      - task: work:tui
-
-  validate:all:
-    desc: Validate work tasks
-    cmds:
-      - task: work:validate
-
-  gantt:all:
-    desc: Generate Gantt chart for work scope
-    cmds:
-      - task: work:gantt
+      - ./tp tui
 
   # Clean tasks
   clean:

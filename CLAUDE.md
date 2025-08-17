@@ -40,12 +40,9 @@ Done:
 ```bash
 # 基本コマンド
 tp validate                      # tasks.txtを検証
-tp gantt --out - --title 'Work'  # Gantt生成
+tp gantt --out - --title 'Tasks' # Gantt生成
 tp sort                          # ソート
-
-# workスコープ明示
-tp work validate                 # workスコープ
-tp work gantt --out -            # workのGantt
+tp tui                           # TUIモード起動
 
 # ビルド
 go build -o tp ./cmd/tp

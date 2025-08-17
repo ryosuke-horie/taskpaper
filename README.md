@@ -50,15 +50,11 @@ tp validate --in my-tasks.txt
 タスク管理の基本コマンド：
 
 ```bash
-# デフォルトコマンド
+# 基本コマンド
 tp validate                    # ./tasks.txtを検証
 tp gantt --out -               # Ganttチャート生成
 tp sort                        # タスクをソート
-
-# workスコープ明示
-tp work validate               # ./tasks.txtを検証
-tp work gantt --out -          # workタスクのGanttチャート生成
-tp work sort                   # workタスクをソート
+tp tui                         # TUIモードを起動
 ```
 
 ### Ganttチャート生成

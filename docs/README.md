@@ -21,5 +21,5 @@
 ## プロジェクトの全体像
 - ソース・オブ・トゥルース: `tasks.txt`
 - 種別集合: `kinds.txt`（フォールバック禁止）
-- CLI の中核: `tp {validate|gantt|sort|tui}` および `tp work <subcmd>`
+- CLI の中核: `tp {validate|gantt|sort|tui}`
 
