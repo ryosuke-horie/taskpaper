@@ -33,25 +33,16 @@ task build
 
 ## 使い方
 
-### 基本コマンド（workスコープ）
-
-デフォルトではworkスコープ（ルートディレクトリの`tasks.txt`）を使用します：
-
-```bash
-# tasks.txtの形式を検証
-tp validate --in tasks.txt
-
-# 別のファイルを検証
-tp validate --in my-tasks.txt
-```
-
-### work/privateスコープ分離
+### 基本コマンド
 
 タスク管理の基本コマンド：
 
 ```bash
-# 基本コマンド
+# タスク検証
 tp validate                    # ./tasks.txtを検証
+tp validate --in my-tasks.txt  # 別のファイルを検証
+
+# その他のコマンド
 tp gantt --out -               # Ganttチャート生成
 tp sort                        # タスクをソート
 tp tui                         # TUIモードを起動
