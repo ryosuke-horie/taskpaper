@@ -39,6 +39,11 @@ tasks:
       - ./tp work tui
 
   # Convenience tasks
+  tui:
+    desc: Start TUI for work tasks
+    cmds:
+      - task: work:tui
+
   validate:all:
     desc: Validate work tasks
     cmds:
