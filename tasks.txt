@@ -1,11 +1,16 @@
 P0:
+- taskの残り時間を出す @due(2025-08-18) @kind(tasks)
+- 求人二重登録タスクをDevinに渡す @due(2025-08-18) @kind(tasks)
+- 【求人二重登録】SQLを作成する @due(2025-08-18) @kind(tasks)
+- 【サ終バッチ】インフラレビュー指摘点を修正
+- developへ2件マージする @due(2025-08-18) @kind(task)
 - 【サ終バッチ】monitoring実装読み込み @due(2025-08-18) @kind(サービス終了)
 - 【サ終バッチ】監視・通知の方式検討_Notionを口頭説明で合意＋FB獲得 @due(2025-08-18) @kind(サービス終了)
 - 【AI運用: Slack専用チャンネル開設と運用ポリシー周知】 Slackチャンネル作成 @due(2025-08-18) @kind(AI運用)
 - 【AI運用: Devin運用】devinのログインアカウント発行 @due(2025-08-18) @kind(AI運用)
-- CLAUDE.mdのテンプレ作成 @due(2025-08-20) @kind(AI運用)
 
 P1:
+- CLAUDE.mdのテンプレ作成 @due(2025-08-20) @kind(AI運用)
 - 【AI運用: Slack投稿事例・Tips等のまとめ作成】 Slack投稿事例・Tips・評価の収集（情報が集まらない場合は翌週（9/1週）に繰り越し） @due(2025-08-25) @kind(AI運用)
 - 【AI運用: Slack投稿事例・Tips等のまとめ作成】 資料作成（情報が集まらない場合は翌週（9/1週）に繰り越し） @due(2025-08-25) @kind(AI運用)
 - 【AI運用: Cloud Code/Action テンプレ作成】 Cloud Code/Action COREテンプレ作成 @due(2025-08-20) @kind(AI運用)
