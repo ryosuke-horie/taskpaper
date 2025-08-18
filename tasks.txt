@@ -17,7 +17,6 @@ P2:
 - 【AI運用: ナレッジ保存用Notion DB整備】 ナレッジ保存用Notion DB設計改善 @due(2025-08-22) @kind(AI運用)
 - Custの操作に慣れる @due(2025-08-31) @kind(求人検索)
 - Pub/Sub_PullWorker_Function実装 @due(2025-08-31) @kind(Sendgrid)
-- Webhook+Functions+firestore重複排除 @due(2025-08-31) @kind(Sendgrid)
 - バウンス通知のBQ取り込み @due(2025-08-31) @kind(Sendgrid)
 - 【AI運用: Notionデイリーリンク登録】 Notionデイリーリンク登録（毎週金曜） @due(2025-08-22) @kind(AI運用)
 - 【AI運用: 定期的な社内事例共有（茶会・定例等）】 最新事例・Tipsの収集 @due(2025-08-22) @kind(AI運用)
@@ -33,4 +32,4 @@ Backlog:
 - 工数の消化具合を可視化するツールが欲しい @kind(task)
 
 Done:
-
+- Webhook+Functions+firestore重複排除 @due(2025-08-31) @kind(Sendgrid)
