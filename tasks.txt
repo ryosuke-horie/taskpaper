@@ -33,3 +33,4 @@ Backlog:
 
 Done:
 - Webhook+Functions+firestore重複排除 @due(2025-08-31) @kind(Sendgrid)
+- 【会議】求人2重登録を防ぐ会
