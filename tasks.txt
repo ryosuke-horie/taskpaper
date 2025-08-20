@@ -1,41 +1,7 @@
 P0:
 - taskの残り時間を出す @due(2025-08-18) @kind(tasks)
-- 求人二重登録タスクをDevinに渡す @due(2025-08-18) @kind(tasks)
-- 【求人二重登録】SQLを作成する @due(2025-08-18) @kind(tasks)
-- 【サ終バッチ】インフラレビュー指摘点を修正
-- developへ2件マージする @due(2025-08-18) @kind(task)
-- 【サ終バッチ】monitoring実装読み込み @due(2025-08-18) @kind(サービス終了)
-- 【サ終バッチ】監視・通知の方式検討_Notionを口頭説明で合意＋FB獲得 @due(2025-08-18) @kind(サービス終了)
-- 【AI運用: Slack専用チャンネル開設と運用ポリシー周知】 Slackチャンネル作成 @due(2025-08-18) @kind(AI運用)
-- 【AI運用: Devin運用】devinのログインアカウント発行 @due(2025-08-18) @kind(AI運用)
 
 P1:
 - CLAUDE.mdのテンプレ作成 @due(2025-08-20) @kind(AI運用)
-- 【AI運用: Slack投稿事例・Tips等のまとめ作成】 Slack投稿事例・Tips・評価の収集（情報が集まらない場合は翌週（9/1週）に繰り越し） @due(2025-08-25) @kind(AI運用)
-- 【AI運用: Slack投稿事例・Tips等のまとめ作成】 資料作成（情報が集まらない場合は翌週（9/1週）に繰り越し） @due(2025-08-25) @kind(AI運用)
-- 【AI運用: Cloud Code/Action テンプレ作成】 Cloud Code/Action COREテンプレ作成 @due(2025-08-20) @kind(AI運用)
-- 【AI運用: Cloud Code/Action テンプレ作成】 Cloud Code/Action CUSTテンプレ作成 @due(2025-08-20) @kind(AI運用)
-- 【AI運用: AIツール利用状況の可視化】 AIツール利用状況の計測要件整理（KPI項目・条件・深度） @due(2025-08-19) @kind(AI運用)
-- 【AI運用: AIツール利用状況の可視化】 計測方法の調査（既存ツール・API） @due(2025-08-19) @kind(AI運用)
-
-P2:
-- 【AI運用: ナレッジ保存用Notion DB整備】 ナレッジ保存用Notion DB設計改善 @due(2025-08-22) @kind(AI運用)
-- Custの操作に慣れる @due(2025-08-31) @kind(求人検索)
-- Pub/Sub_PullWorker_Function実装 @due(2025-08-31) @kind(Sendgrid)
-- バウンス通知のBQ取り込み @due(2025-08-31) @kind(Sendgrid)
-- 【AI運用: Notionデイリーリンク登録】 Notionデイリーリンク登録（毎週金曜） @due(2025-08-22) @kind(AI運用)
-- 【AI運用: 定期的な社内事例共有（茶会・定例等）】 最新事例・Tipsの収集 @due(2025-08-22) @kind(AI運用)
-- 【AI運用: 定期的な社内事例共有（茶会・定例等）】 発表資料のひな形作成 @due(2025-08-22) @kind(AI運用)
-- 【AI運用: 定期的な社内事例共有（茶会・定例等）】 社内茶会／定例での事例共有（隔週） @due(2025-08-22) @kind(AI運用)
-- Agentic Codingのフロー図を作る @due(2025-09-30) @kind(AI運用)
-
-Backlog:
-- Devinの公式ベストプラクティスを読み込み要点を整理する @kind(task)
-- coreフロントエンド単体テストについて @kind(minor)
-- dotfilesを作成 @kind(task)
-- 【AI運用: レポート作成】 レポート作成（依頼時） @kind(AI運用)
-- 工数の消化具合を可視化するツールが欲しい @kind(task)
-
-Done:
-- Webhook+Functions+firestore重複排除 @due(2025-08-31) @kind(Sendgrid)
+排除 @due(2025-08-31) @kind(Sendgrid)
 - 【会議】求人2重登録を防ぐ会
